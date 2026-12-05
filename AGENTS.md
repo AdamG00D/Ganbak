@@ -48,7 +48,7 @@ New version: bump `version` in `pubspec.yaml` **and** `appVersion` in `lib/core/
 script refuses to run without both. It builds arm64-v8a / armeabi-v7a / x86_64 / universal APKs with one shared
 versionCode, `SHA256SUMS.txt` and `github_release.md`, and prints the `gh release create` command.
 
-Folder layout on disk: `Wasl/Wasl_App/` (this repo; the folder names kept the old name) and `Wasl/Signing_Key/` (keystore + passwords — outside the repo
+Folder layout on disk: `Ganbak/Ganbak_App/` (this repo) and `Ganbak/Signing_Key/` (keystore + passwords — outside the repo
 on purpose, never commit or print them). Without the key Gradle signs with the debug key (so contributors and CI can
 build); only `build_release.sh` insists on it.
 

@@ -24,7 +24,7 @@ one commit per step (plain message, no AI attribution), **never build the APK wi
   repo `AdamG00D/Ganbak`, site `https://adamg00d.github.io/Ganbak/`, APKs `Ganbak-<ver>-*.apk` + `Ganbak-android*.apk`.
 - **Kept on purpose** (so Ganbak still talks to Wasl 1.6): every protocol label (`wasl/...` HKDF / AAD strings), the
   Nearby service id `com.adam.wasl.mesh`, the LAN beacon fields, method-channel names. Code comments still say وصل.
-- Local folders on disk are still `Wasl/Wasl_App` and `Wasl/Signing_Key` (not renamed, nothing depends on them).
+- Local folders on disk: `Ganbak/Ganbak_App` and `Ganbak/Signing_Key` (renamed by the owner after 2.0).
 - Older entries below talk about "Wasl" — that's history.
 
 ## Current release: 1.6 — published 2026-11-27 (privacy, secret groups, invites, fair spy dealing)
@@ -319,4 +319,7 @@ a phone's large-font setting): any text that spills out of its box fails the run
   versionCode 8, labels جنبك / Ganbak. The same Google verification file is live on /Ganbak/, /Shen/ and /Mongez/.
   Folder rename: owner runs `~/Downloads/rename_ganbak_folders.sh` after closing VS Code (copies the Claude project
   folder to the new path); then update the folder line in AGENTS.md.
-
+- 2026-12-05 — Owner finished their part: Google Search Console (Ganbak / Shen / Mongez) and the GitHub social
+  preview. Folder rename done → AGENTS.md updated. `flutter_webrtc` 1.7.0 is out (we're on 1.6.3) — maybe it drops the
+  old Kotlin Gradle plugin; try it at the next dependency update. Next: the real-phone test (checklist given to the
+  owner), then Jisr.
