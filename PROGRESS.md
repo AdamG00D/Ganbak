@@ -323,3 +323,12 @@ a phone's large-font setting): any text that spills out of its box fails the run
   preview. Folder rename done → AGENTS.md updated. `flutter_webrtc` 1.7.0 is out (we're on 1.6.3) — maybe it drops the
   old Kotlin Gradle plugin; try it at the next dependency update. Next: the real-phone test (checklist given to the
   owner), then Jisr.
+- 2026-12-05/06 — **Real-device test** (owner plugged in a Galaxy Tab A7 / Android 16 and two Galaxy A35 / Android 17;
+  Claude drove them over adb). Worked: Bluetooth, Ganbak 2.0 ↔ Wasl 1.6, Ganbak network (host on 17, one-tap join,
+  closes with the hub), Share Ganbak (download identical to the installed APK), bridge Bluetooth ↔ Wi-Fi, ask-mode
+  group, Who's the spy with 3 phones (incl. host in background, player leaving). Found: spy/mafia card colour shows
+  the role before reveal, Bluetooth doesn't reconnect after a drop (both sides dial at once), Wi-Fi not released after
+  the Ganbak network is lost, «Wasl» left in Arabic strings, Chrome warnings missing from the share page, small text
+  issues. Owner decided: **chats are saved by default** from now on. Fixes next, one commit each; then a debug build
+  (owner's OK) to retest on the phones.
+
