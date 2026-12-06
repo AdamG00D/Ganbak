@@ -77,7 +77,8 @@ lib/
     mesh_link.dart          MeshLink: neighbour links carrying string frames
     lan_link.dart           Wi-Fi: UDP beacons + one TCP connection per neighbour (smaller id dials)
     nearby_link.dart        Bluetooth: Nearby P2P_CLUSTER, auto-accept, ≤ 5 links, one dial at a time, forgets a
-                            node's old endpoints, link cut after 30 s of silence (`silenceLimit`)
+                            node's old endpoints, link cut after 30 s of silence (`silenceLimit`), discovery refresh
+                            after a drop, restarts advertising + discovery when the Bluetooth adapter comes back on
     dial_turns.dart         who dials whom when (smaller id first; resets after a drop so both don't dial at once;
                             failed dials back off 30 s / 60 s / 2 min, parked after 3 until found again; after a
                             drop the endpoint is "suspect" until a discovery refresh finds it again)

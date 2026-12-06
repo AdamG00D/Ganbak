@@ -426,3 +426,9 @@ a phone's large-font setting): any text that spills out of its box fails the run
   drop, then every 15 s (≤ 8 times): present phones are re-reported (`bt refound`), gone ones aren't, so no dial ever
   goes to a phone that just left. Tests in `dial_turns_test.dart`. Security: a device that keeps connecting and
   dropping can make us restart discovery at most every 15 s — noted in SECURITY (en/ar).
+- 2026-12-06 — Fix F: after Bluetooth was turned off and on with the app running, Nearby's advertising and discovery
+  stayed dead (the phone saw nobody and nobody saw it until the user re-entered). NearbyLink now polls
+  `SystemBridge.bluetoothEnabled` every 4 s: no dials while off (`bt radio-off`), and when it's back advertising +
+  discovery restart and stale endpoints are forgotten (`bt radio-on restart`). On the phones (with fix E): a phone
+  back after 60 s off relinked in 3 s; the tablet back after 20 s off relinked to both in 11 s (was 60 s); the other
+  two kept their own link the whole time and never dialled the missing phone.

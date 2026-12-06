@@ -46,8 +46,10 @@ waits 30 s, then 60 s, then 2 min, and after 3 failures that endpoint isn't dial
 found again; when a node shows up under a new endpoint (it restarted), its older endpoints are forgotten. After a
 link drops (or a dial hangs > 15 s and fails) that endpoint is not dialled until Nearby reports it found again (or
 2 min pass): the node restarts discovery 5 s after the drop and then every 15 s (≤ 8 times), which re-reports the
-endpoints that are really still there, so a dial never goes to a phone that just left. At most 64 endpoints are
-remembered. The router drops a Bluetooth link after 30 s of silence (Nearby has its own keep-alive and
+endpoints that are really still there, so a dial never goes to a phone that just left. Turning Bluetooth off and on
+while the app runs kills Nearby's advertising and discovery, so the link checks the adapter every 4 s: while it is
+off nothing is dialled; when it comes back advertising and discovery restart and old endpoints are forgotten. At most
+64 endpoints are remembered. The router drops a Bluetooth link after 30 s of silence (Nearby has its own keep-alive and
 reports real disconnects); Wi-Fi links after ~10.5 s.
 
 With `DualLink`, if the same node is reachable both ways the Wi-Fi link wins (`rank`) and the Bluetooth one is

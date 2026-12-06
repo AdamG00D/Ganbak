@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:nearby_connections/nearby_connections.dart';
 
 import '../core/config.dart';
+import '../core/platform/system_bridge.dart';
 import '../core/diag.dart';
 import '../features/chat/core/chat_errors.dart';
 import 'dial_turns.dart';
@@ -47,6 +48,11 @@ class NearbyLink extends MeshLink {
   static const _refreshAfter = Duration(seconds: 5);
   static const _refreshEvery = Duration(seconds: 15);
   static const _maxRefreshes = 8;
+
+  /// البلوتوث نفسه شغال؟ لو اتقفل وفتح والتطبيق شغال، الإعلان والبحث بيموتوا ومبيرجعوش لوحدهم (اتشاف على
+  /// الموبايلات: الموبايل فضل مش شايف حد ومحدش شايفه) — فبنبص عليه كل شوية ونشغّلهم من جديد.
+  bool? _radioOn;
+  bool _checkingRadio = false;
 
   /// محاولة طولت أكتر من كده وفشلت = غالباً الجهاز مش موجود.
   static const _hungDial = Duration(seconds: 15);
@@ -95,14 +101,7 @@ class NearbyLink extends MeshLink {
       await _nearby.stopAllEndpoints();
     } catch (_) {}
     try {
-      await _nearby.startAdvertising(
-        myId,
-        _strategy,
-        onConnectionInitiated: _onInitiated,
-        onConnectionResult: _onResult,
-        onDisconnected: _onDisconnected,
-        serviceId: AppConfig.nearbyServiceId,
-      );
+      await _startAdvertising();
       await _startDiscovery();
     } catch (e) {
       final s = e.toString();
@@ -120,6 +119,56 @@ class NearbyLink extends MeshLink {
     setPhase(LinkPhase.running);
   }
 
+  Future<bool> _startAdvertising() => _nearby.startAdvertising(
+        myId,
+        _strategy,
+        onConnectionInitiated: _onInitiated,
+        onConnectionResult: _onResult,
+        onDisconnected: _onDisconnected,
+        serviceId: AppConfig.nearbyServiceId,
+      );
+
+  /// البلوتوث اتقفل/اتفتح؟ لما يرجع: نشغّل الإعلان والبحث من الأول، وننسى العناوين القديمة.
+  Future<void> _checkRadio() async {
+    if (_checkingRadio) return;
+    _checkingRadio = true;
+    try {
+      final on = await SystemBridge.bluetoothEnabled();
+      final was = _radioOn;
+      _radioOn = on;
+      if (was == true && !on) Diag.log('bt', 'radio-off');
+      if (was == false && on && _running) await _restartRadio();
+    } catch (_) {
+      // من غير القناة (اختبارات) منعرفش: نفضل زي ما إحنا
+    } finally {
+      _checkingRadio = false;
+    }
+  }
+
+  Future<void> _restartRadio() async {
+    Diag.log('bt', 'radio-on restart');
+    for (final id in [for (final e in _found.keys) if (!_connected.contains(e) && !_pending.contains(e)) e]) {
+      _found.remove(id);
+      _turns.forget(id);
+    }
+    _dialing = null;
+    _refreshes = 0;
+    _refreshing = true;
+    try {
+      await _nearby.stopAdvertising();
+      await _nearby.stopDiscovery();
+    } catch (_) {}
+    try {
+      await _startAdvertising();
+      await _startDiscovery();
+    } catch (e) {
+      Diag.log('bt', 'restart-failed ${_code(e)}');
+      _radioOn = false; // نجرب تاني في اللفة الجاية
+    } finally {
+      _refreshing = false;
+    }
+  }
+
   Future<bool> _startDiscovery() => _nearby.startDiscovery(
         myId,
         _strategy,
@@ -130,7 +179,7 @@ class NearbyLink extends MeshLink {
 
   /// بعد وقعة: نعيد البحث (أول مرة بعد [_refreshAfter]، وبعدها كل [_refreshEvery]، بحد أقصى [_maxRefreshes]).
   Future<void> _maybeRefresh(DateTime now) async {
-    if (_refreshing || _dialing != null || _refreshes >= _maxRefreshes) return;
+    if (_refreshing || _radioOn == false || _dialing != null || _refreshes >= _maxRefreshes) return;
     if (!_turns.anySuspect(now, atLeast: _refreshAfter)) return;
     if (now.difference(_lastRefresh) < _refreshEvery) return;
     _refreshing = true;
@@ -201,12 +250,13 @@ class NearbyLink extends MeshLink {
     for (final id in _found.keys.toList()) {
       _maybeRequest(id);
     }
+    unawaited(_checkRadio());
     unawaited(_maybeRefresh(DateTime.now()));
   }
 
   void _maybeRequest(String endpointId) {
     final node = _found[endpointId];
-    if (!_running || node == null) return;
+    if (!_running || node == null || _radioOn == false) return;
     if (_connected.contains(endpointId) || _pending.contains(endpointId) || isLinked(node)) return;
     if (_connected.length + _pending.length >= _maxLinks) return;
     final now = DateTime.now();
@@ -339,6 +389,7 @@ class NearbyLink extends MeshLink {
     _turns.clear();
     _dialing = null;
     _refreshes = 0;
+    _radioOn = null;
     _pending.clear();
     _outgoing.clear();
     _early.clear();
