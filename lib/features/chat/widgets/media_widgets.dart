@@ -338,7 +338,7 @@ Future<void> _sendDocument(
   if (picked == null) return;
   final length = await picked.length() ?? 0;
   if (length > session.maxFileBytes) {
-    if (context.mounted) showToast(context, context.l10n.fileTooBig(_formatSize(session.maxFileBytes)), error: true);
+    if (context.mounted) showToast(context, context.l10n.fileTooBig(formatSize(session.maxFileBytes)), error: true);
     return;
   }
   File source;
@@ -368,10 +368,14 @@ Future<void> _sendDocument(
   }
 }
 
-String _formatSize(int bytes) {
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).ceil()} KB';
-  if (bytes < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-  return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+/// الحجم زي "217 KB". محطوط جوه عزل LTR: من غيره الكلام العربي بيقلبه ويبقى "KB 217".
+String formatSize(int bytes) {
+  final text = bytes < 1024 * 1024
+      ? '${(bytes / 1024).ceil()} KB'
+      : bytes < 1024 * 1024 * 1024
+      ? '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB'
+      : '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+  return '\u2066$text\u2069';
 }
 
 /// محتوى فقاعة فيها صورة أو فيديو أو ملف.
@@ -547,10 +551,10 @@ class _FileContent extends StatelessWidget {
     } else if (transferring) {
       detail = media.paused
           ? l.waitingReconnectPct((media.progress * 100).round())
-          : l.pctOfSize((media.progress * 100).round(), _formatSize(media.size));
+          : l.pctOfSize((media.progress * 100).round(), formatSize(media.size));
     } else {
       final ext = name.contains('.') ? name.split('.').last.toUpperCase() : '';
-      detail = '${_formatSize(media.size)}${ext.isEmpty || ext.length > 6 ? '' : ' • $ext'}';
+      detail = '${formatSize(media.size)}${ext.isEmpty || ext.length > 6 ? '' : ' • $ext'}';
     }
 
     return InkWell(
@@ -710,7 +714,7 @@ class _Progress extends StatelessWidget {
         Text(
           paused
               ? context.l10n.waitingConnectionPct((progress * 100).round())
-              : '${(progress * 100).round()}% • ${_formatSize(size)}',
+              : '${(progress * 100).round()}% • ${formatSize(size)}',
           style: TextStyle(
             color: light ? Colors.white : p.textMuted,
             fontSize: 12,

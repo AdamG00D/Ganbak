@@ -349,3 +349,5 @@ a phone's large-font setting): any text that spills out of its box fails the run
 - 2026-12-06 — Fix 6/10: the Share Ganbak page has a new install step for Chrome's two warnings («تعذّر تنزيل الملف
   بشكل آمن» → «مواصلة», «قد يكون هذا الملف ضارًا» → «التنزيل على أي حال» / "Keep", "Download anyway"), says why
   they're normal and points to the fingerprint. Test in `share_test.dart`.
+- 2026-12-06 — Fix 7/10: file sizes no longer flip in Arabic («KB 217» → «217 KB»): `formatSize` wraps the size in
+  an LTR isolate. Test: `test/format_size_test.dart` (lays the line out RTL and checks the number is before the unit).
