@@ -53,6 +53,8 @@ These are known and documented so nobody relies on something that isn't there:
    no complete protection. Related: a direct neighbour stays listed while its link carries traffic, for up to 2
    minutes after its last signed presence (so a big Bluetooth transfer doesn't make it vanish), so a device that
    claims someone's id on its own link can keep them looking "nearby" that long — it still can't read or send as them.
+   A forged hello can interrupt a private chat's connection attempt (the handshake then fails on the keys); at most 4
+   new sessions per person are accepted every 10 s.
 10. **No external audit yet.** The code is open so anyone can review it.
 
 ## Games

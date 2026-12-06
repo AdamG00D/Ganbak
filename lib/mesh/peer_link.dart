@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import '../core/crypto/kdf.dart';
 import '../features/chat/core/chat_session.dart';
 import '../features/chat/core/frame_transport.dart';
@@ -9,7 +11,8 @@ import '../features/chat/core/frame_transport.dart';
 ///  • لو وصل hello برقم جديد: الطرف التاني بدأ اتصال جديد (فتح المحادثة أو
 ///    رجع بعد ما فصل) — بنقفل القديم ونمشي على الجديد.
 ///  • لو الاتنين بدأوا في نفس اللحظة: رقم صاحب المعرّف الأصغر هو اللي بيكمّل.
-///  • أي إطار برقم قديم بيترمي.
+///  • أي إطار برقم قديم بيترمي — حتى لو hello. من غير كده، بعد طابور طويل (ملف كبير على البلوتوث) الـ hello
+///    القديمة والردود عليها بتوصل بأرقام كل طرف نسيها، فكل واحد بيفتح جلسة "جديدة" والتاني يرد… دوامة مبتقفش.
 class PeerLink {
   PeerLink({
     required this.myId,
@@ -17,6 +20,7 @@ class PeerLink {
     required this.session,
     required this.send,
     required this.maxFrame,
+    this.incomingWindow = const Duration(seconds: 10),
   });
 
   final String myId;
@@ -27,9 +31,20 @@ class PeerLink {
   final Future<void> Function(String body) send;
   final int Function() maxFrame;
 
+  /// حماية من سيل hello: بحد أقصى [_maxIncoming] جلسات جديدة من التاني في المدة دي.
+  final Duration incomingWindow;
+
   CallbackTransport? _transport;
   String? _sid;
   bool _dialed = false;
+
+  /// أرقام جلسات خلصت (بتاعتي أو اللي اتبدلت) — أي إطار عليها بيترمي.
+  final LinkedHashSet<String> _retired = LinkedHashSet<String>();
+  static const _maxRetired = 32;
+
+  /// جلسات جديدة بدأها التاني في آخر [incomingWindow].
+  final List<DateTime> _incoming = [];
+  static const _maxIncoming = 4;
 
   bool get busy => session.state == SessionState.ready || session.state == SessionState.securing;
 
@@ -41,10 +56,18 @@ class PeerLink {
   }
 
   void _attach(String sid) {
+    final old = _sid;
+    if (old != null && old != sid) _retire(old);
     _sid = sid;
     final t = CallbackTransport(sender: (frame) => send('$sid|$frame'), maxFrame: maxFrame() - 16);
     _transport = t;
     session.attach(t);
+  }
+
+  void _retire(String sid) {
+    _retired.remove(sid);
+    _retired.add(sid);
+    if (_retired.length > _maxRetired) _retired.remove(_retired.first);
   }
 
   static bool isHello(String body) {
@@ -63,9 +86,15 @@ class PeerLink {
       t.deliver(frame);
       return false;
     }
+    // جلسة خلصت (اتبدلت، أو بتاعتي وقفلت): مبنرجعلهاش
+    if (_retired.contains(sid) || sid == _sid) return false;
     if (!frame.startsWith('{"t":"hello"')) return false;
     final mineInProgress = _dialed && session.state == SessionState.securing;
     if (mineInProgress && myId.compareTo(peerId) < 0) return false;
+    final now = DateTime.now();
+    _incoming.removeWhere((at) => now.difference(at) > incomingWindow);
+    if (_incoming.length >= _maxIncoming) return false;
+    _incoming.add(now);
     _dialed = false;
     _attach(sid);
     _transport!.deliver(frame);

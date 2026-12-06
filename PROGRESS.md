@@ -381,3 +381,8 @@ a phone's large-font setting): any text that spills out of its box fails the run
   (C) group files on Bluetooth paced ~10× faster than the link. Offline message: carried, but delivery blocked by (B).
   Wi-Fi-after-Ganbak-network test postponed. Fix plan goes to the owner first. Owner also asked: game emoji
   reactions vanish too fast.
+- 2026-12-06 — Retest fix A: no more endless private-chat handshake storm. `PeerLink` now remembers its last 32
+  retired session ids (its own and replaced ones) and drops any frame on them, hellos included — only a never-seen
+  sid opens a session; at most 4 new incoming sessions per peer every 10 s. Test `test/peer_link_test.dart`
+  reproduces the phone case (stale hellos from both sides delivered at once): storms on the old code, converges now.
+  Note: `ui_test` starts a real Wi-Fi hub, so it can flake while a phone runs Ganbak on the same Wi-Fi.

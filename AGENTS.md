@@ -167,8 +167,9 @@ android/app/src/main/kotlin/com/adam/ganbak/
 - **Private chat** (`secure_channel.dart`, protocol v1): hello carries an ephemeral key + the static identity key;
   keys = HKDF(ee ‖ ss). Both sides confirm with HMAC. AES-256-GCM with sequence numbers, heartbeat 5 s / lost after
   15 s. **Changing the wire format requires bumping `protocolVersion`.**
-- **PeerLink**: every frame is `sid|frame`; a hello with a new sid replaces the session; simultaneous dials → the
-  smaller node id's sid wins. If the first frame can't leave the device the session reports `'lost'` at once.
+- **PeerLink**: every frame is `sid|frame`; a hello with a never-seen sid replaces the session; simultaneous dials →
+  the smaller node id's sid wins. Retired sids (last 32) are ignored, hellos too (no handshake storm after a backlog);
+  ≤ 4 new incoming sessions / 10 s. If the first frame can't leave the device the session reports `'lost'` at once.
 - **File transfer** (direct): `file-start` → `file-chunk`s → `file-end` (SHA-256), receiver acks every `ackEvery`,
   sender keeps ≤ `window` chunks in flight, resumes after reconnect. Groups: `fs`/`fc`/`fe` broadcast in order, no acks,
   size-limited (`MeshLink.groupFileLimit`).

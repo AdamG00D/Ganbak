@@ -121,8 +121,11 @@ a box that opens with the pair key of id *x* was made by the holder of *x*'s pri
 
 ## 4. Direct chat (SecureChannel, protocol v1)
 
-`PeerLink` prefixes every frame with a random session id: `sid|frame`. A hello with a new sid replaces the session;
-on simultaneous dials the smaller node id's sid wins; frames with an old sid are dropped.
+`PeerLink` prefixes every frame with a random session id: `sid|frame`. A hello with a never-seen sid replaces the
+session; on simultaneous dials the smaller node id's sid wins; frames with an old sid are dropped — hellos included:
+each side remembers its last 32 retired sids (its own and the ones it replaced), otherwise stale hellos and the
+replies to them, delivered late after a long Bluetooth backlog, keep reopening sessions forever. At most 4 new
+incoming sessions per peer every 10 s.
 
 Handshake:
 
