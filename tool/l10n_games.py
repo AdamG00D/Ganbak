@@ -278,7 +278,7 @@ S = {
     'netShowPass': ('اعرض', 'Show'),
     'netCopied': ('اتنسخ', 'Copied'),
     'netStop': ('اقفل الشبكة', 'Turn it off'),
-    'netOfferTitle': ('{name} فاتح شبكة جنبك جنبك', '{name} has a Ganbak network next to you'),
+    'netOfferTitle': ('{name} فاتح شبكة جنبك', '{name} has a Ganbak network next to you'),
     'netOfferSub': ('ادخلها: أسرع من البلوتوث، وفيها فيديو ومكالمات.', 'Join it: faster than Bluetooth, with video and calls.'),
     'netJoin': ('ادخلها', 'Join'),
     'netJoining': ('بنتوصل… وافق على رسالة الموبايل', "Connecting… accept your phone's prompt"),

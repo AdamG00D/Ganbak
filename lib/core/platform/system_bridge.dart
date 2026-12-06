@@ -240,7 +240,7 @@ class SystemBridge {
     }
   }
 
-  /// يحفظ نسخة في Download/Wasl.
+  /// يحفظ نسخة في Download/Ganbak.
   static Future<bool> saveToDownloads(String path, String name) async {
     try {
       return await _channel.invokeMethod<bool>('saveToDownloads', {'path': path, 'name': name}) ?? false;

@@ -46,7 +46,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bioConfirmTitle => 'تأكيد البصمة';
 
   @override
-  String get bioConfirmSubtitle => 'عشان تفتح Wasl بيها';
+  String get bioConfirmSubtitle => 'عشان تفتح جنبك بيها';
 
   @override
   String get wipeTitle => 'مسح كل المحادثات؟';
@@ -182,7 +182,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get howMeshBody =>
-      'كل موبايل عليه Wasl بيوصّل للي حواليه، فرسالتك تقدر تعدّي على كذا موبايل لحد ما توصل لحد بعيد عنك.';
+      'كل موبايل عليه جنبك بيوصّل للي حواليه، فرسالتك تقدر تعدّي على كذا موبايل لحد ما توصل لحد بعيد عنك.';
 
   @override
   String get howEncryptionTitle => 'تشفير تلقائي';
@@ -308,7 +308,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errHandshakeHint =>
-      'حصل خطأ أثناء تبادل مفاتيح التشفير. تأكد إن الجهازين عليهم آخر نسخة من Wasl وجرّب تاني.';
+      'حصل خطأ أثناء تبادل مفاتيح التشفير. تأكد إن الجهازين عليهم آخر نسخة من جنبك وجرّب تاني.';
 
   @override
   String get errNoPlayTitle => 'الدردشة القريبة محتاجة خدمات Google Play';
@@ -392,7 +392,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notDelivered => 'موصلتش';
 
   @override
-  String get lockBioTitle => 'افتح Wasl';
+  String get lockBioTitle => 'افتح جنبك';
 
   @override
   String get lockBioSubtitle => 'بصمتك بدل الرقم السري';
@@ -511,7 +511,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reqNearbyWhy =>
-      'عشان Wasl يلاقي الموبايلات القريبة ويتصل بيها بالبلوتوث. مش بيستخدم موقعك.';
+      'عشان جنبك يلاقي الموبايلات القريبة ويتصل بيها بالبلوتوث. مش بيستخدم موقعك.';
 
   @override
   String get reqWifiTitle => 'إذن أجهزة الواي فاي القريبة';
@@ -525,7 +525,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String reqLocationWhy(Object version) {
-    return 'أندرويد $version بيشترط إذن الموقع لأي بحث عن أجهزة قريبة. Wasl مش بيقرا موقعك ولا بيحفظه.';
+    return 'أندرويد $version بيشترط إذن الموقع لأي بحث عن أجهزة قريبة. جنبك مش بيقرا موقعك ولا بيحفظه.';
   }
 
   @override
@@ -827,7 +827,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storagePermission => 'محتاجين إذن التخزين عشان نحفظ الملف';
 
   @override
-  String get savedToDownloads => 'اتحفظ في التنزيلات ← Wasl';
+  String get savedToDownloads => 'اتحفظ في التنزيلات ← Ganbak';
 
   @override
   String get saveFileFailed => 'معرفناش نحفظ الملف';
@@ -1097,11 +1097,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchWifiHint =>
-      'أي حد فاتح Wasl على نفس الواي فاي (أو متوصل بالهوت سبوت بتاعك) هيظهر هنا لوحده.';
+      'أي حد فاتح جنبك على نفس الواي فاي (أو متوصل بالهوت سبوت بتاعك) هيظهر هنا لوحده.';
 
   @override
   String get searchBtHint =>
-      'أي حد قريب فاتح Wasl على البلوتوث هيظهر هنا لوحده. البحث بياخد من ثواني لدقيقة.';
+      'أي حد قريب فاتح جنبك على البلوتوث هيظهر هنا لوحده. البحث بياخد من ثواني لدقيقة.';
 
   @override
   String peopleTapToTalk(Object count) {
@@ -2687,7 +2687,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String netOfferTitle(String name) {
-    return '$name فاتح شبكة جنبك جنبك';
+    return '$name فاتح شبكة جنبك';
   }
 
   @override

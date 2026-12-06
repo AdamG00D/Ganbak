@@ -128,7 +128,7 @@ class MainActivity : FlutterActivity() {
                         Notifications.showMessage(
                             this,
                             chat = call.argument<String>("chat") ?: "",
-                            title = call.argument<String>("title") ?: "Wasl",
+                            title = call.argument<String>("title") ?: "Ganbak",
                             sender = call.argument<String>("sender"),
                             text = call.argument<String>("text") ?: "",
                             group = call.argument<Boolean>("group") ?: false,
@@ -168,7 +168,7 @@ class MainActivity : FlutterActivity() {
                     }
                     "saveToDownloads" -> {
                         val path = call.argument<String>("path") ?: ""
-                        val name = call.argument<String>("name") ?: "Wasl_file"
+                        val name = call.argument<String>("name") ?: "Ganbak_file"
                         // النسخ ممكن ياخد وقت للملفات الكبيرة — برا الخيط الرئيسي
                         Thread {
                             val ok = try { ChatFiles.saveToDownloads(this, path, name) } catch (e: Exception) { false }
@@ -249,7 +249,7 @@ class MainActivity : FlutterActivity() {
                     "biometricAvailable" -> result.success(BiometricGate.available(this))
                     "biometricAuth" -> BiometricGate.authenticate(
                         this,
-                        call.argument<String>("title") ?: "Wasl",
+                        call.argument<String>("title") ?: "Ganbak",
                         call.argument<String>("subtitle") ?: "",
                         result,
                     )

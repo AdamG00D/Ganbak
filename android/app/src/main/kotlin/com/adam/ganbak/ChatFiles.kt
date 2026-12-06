@@ -77,7 +77,7 @@ object ChatFiles {
     }
 
     private fun safeName(name: String): String =
-        name.replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001f]"), "_").ifBlank { "Wasl_file" }.take(100)
+        name.replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001f]"), "_").ifBlank { "Ganbak_file" }.take(100)
 
     /** يفتح الملف بالتطبيق المناسب. false = مفيش تطبيق يفتح النوع ده. */
     fun open(context: Context, path: String, name: String): Boolean {
@@ -108,7 +108,7 @@ object ChatFiles {
         }
     }
 
-    /** نسخة في Download/Wasl. */
+    /** نسخة في Download/Ganbak. */
     fun saveToDownloads(context: Context, path: String, name: String): Boolean {
         val src = File(path)
         if (!src.isFile) return false
@@ -118,7 +118,7 @@ object ChatFiles {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, clean)
                 put(MediaStore.Downloads.MIME_TYPE, mimeFor(clean))
-                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Wasl")
+                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Ganbak")
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
@@ -135,7 +135,7 @@ object ChatFiles {
             }
         } else {
             @Suppress("DEPRECATION")
-            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Wasl")
+            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Ganbak")
             if (!dir.exists() && !dir.mkdirs()) return false
             var target = File(dir, clean)
             var i = 1

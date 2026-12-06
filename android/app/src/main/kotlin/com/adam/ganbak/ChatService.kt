@@ -187,7 +187,7 @@ object Notifications {
         ensureChannels(context)
         return builder(context, SERVICE_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_wasl)
-            .setContentTitle("Wasl")
+            .setContentTitle(str(context, R.string.app_name))
             .setContentText(str(context, if (inCall) R.string.ongoing_call else R.string.ongoing_chat))
             .setContentIntent(openApp(context))
             .setOngoing(true)
@@ -199,7 +199,7 @@ object Notifications {
     private fun generic(context: Context, text: String): Notification.Builder =
         builder(context, MESSAGE_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_wasl)
-            .setContentTitle("Wasl")
+            .setContentTitle(str(context, R.string.app_name))
             .setContentText(text)
             .setContentIntent(openApp(context))
             .setAutoCancel(true)
@@ -330,7 +330,7 @@ object Notifications {
             if (threads.size > 1) {
                 val summary = builder(context, MESSAGE_CHANNEL)
                     .setSmallIcon(R.drawable.ic_stat_wasl)
-                    .setContentTitle("Wasl")
+                    .setContentTitle(str(context, R.string.app_name))
                     .setContentText(AppLanguage.context(context).getString(R.string.summary, threads.size))
                     .setGroup(GROUP_KEY)
                     .setGroupSummary(true)

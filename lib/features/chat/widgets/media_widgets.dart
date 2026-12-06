@@ -640,7 +640,7 @@ Future<void> openChatFile(BuildContext context, ChatMedia media) async {
   }
 }
 
-/// يحفظ نسخة في فولدر التنزيلات (Download/Wasl).
+/// يحفظ نسخة في فولدر التنزيلات (Download/Ganbak).
 Future<void> saveChatFile(BuildContext context, ChatMedia media) async {
   // أندرويد 9 وأقدم محتاج إذن التخزين
   if (await SystemBridge.sdkInt() < 29) {

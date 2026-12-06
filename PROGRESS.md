@@ -342,3 +342,7 @@ a phone's large-font setting): any text that spills out of its box fails the run
   cleared its state first, so `leave()` returned early and the system request stayed registered (Wi-Fi stuck on it).
   Now Kotlin `onLost` releases the request itself (and ignores a stale request), and `leave()` always calls native
   unless we're hosting. Tests in `net_test.dart`. Retest on the tablet (Samsung may keep Wi-Fi off on its own).
+- 2026-12-06 — Fix 5/10: old name gone. 9 Arabic strings said «Wasl» and the offer banner read «شبكة جنبك جنبك»
+  (fixed in the ARB and `tool/l10n_games.py`); notifications (ongoing / generic / summary) used a hard-coded "Wasl"
+  title — now the localized app name; files saved to Downloads go to `Download/Ganbak` (was `Download/Wasl`; old files
+  stay where they are). Test in `ui_test.dart`: no ARB value contains "Wasl" or «جنبك جنبك».

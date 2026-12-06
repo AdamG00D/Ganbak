@@ -173,7 +173,7 @@ abstract class AppLocalizations {
   /// No description provided for @bioConfirmSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'عشان تفتح Wasl بيها'**
+  /// **'عشان تفتح جنبك بيها'**
   String get bioConfirmSubtitle;
 
   /// No description provided for @wipeTitle.
@@ -425,7 +425,7 @@ abstract class AppLocalizations {
   /// No description provided for @howMeshBody.
   ///
   /// In ar, this message translates to:
-  /// **'كل موبايل عليه Wasl بيوصّل للي حواليه، فرسالتك تقدر تعدّي على كذا موبايل لحد ما توصل لحد بعيد عنك.'**
+  /// **'كل موبايل عليه جنبك بيوصّل للي حواليه، فرسالتك تقدر تعدّي على كذا موبايل لحد ما توصل لحد بعيد عنك.'**
   String get howMeshBody;
 
   /// No description provided for @howEncryptionTitle.
@@ -653,7 +653,7 @@ abstract class AppLocalizations {
   /// No description provided for @errHandshakeHint.
   ///
   /// In ar, this message translates to:
-  /// **'حصل خطأ أثناء تبادل مفاتيح التشفير. تأكد إن الجهازين عليهم آخر نسخة من Wasl وجرّب تاني.'**
+  /// **'حصل خطأ أثناء تبادل مفاتيح التشفير. تأكد إن الجهازين عليهم آخر نسخة من جنبك وجرّب تاني.'**
   String get errHandshakeHint;
 
   /// No description provided for @errNoPlayTitle.
@@ -803,7 +803,7 @@ abstract class AppLocalizations {
   /// No description provided for @lockBioTitle.
   ///
   /// In ar, this message translates to:
-  /// **'افتح Wasl'**
+  /// **'افتح جنبك'**
   String get lockBioTitle;
 
   /// No description provided for @lockBioSubtitle.
@@ -1031,7 +1031,7 @@ abstract class AppLocalizations {
   /// No description provided for @reqNearbyWhy.
   ///
   /// In ar, this message translates to:
-  /// **'عشان Wasl يلاقي الموبايلات القريبة ويتصل بيها بالبلوتوث. مش بيستخدم موقعك.'**
+  /// **'عشان جنبك يلاقي الموبايلات القريبة ويتصل بيها بالبلوتوث. مش بيستخدم موقعك.'**
   String get reqNearbyWhy;
 
   /// No description provided for @reqWifiTitle.
@@ -1055,7 +1055,7 @@ abstract class AppLocalizations {
   /// No description provided for @reqLocationWhy.
   ///
   /// In ar, this message translates to:
-  /// **'أندرويد {version} بيشترط إذن الموقع لأي بحث عن أجهزة قريبة. Wasl مش بيقرا موقعك ولا بيحفظه.'**
+  /// **'أندرويد {version} بيشترط إذن الموقع لأي بحث عن أجهزة قريبة. جنبك مش بيقرا موقعك ولا بيحفظه.'**
   String reqLocationWhy(Object version);
 
   /// No description provided for @android11OrOlder.
@@ -1619,7 +1619,7 @@ abstract class AppLocalizations {
   /// No description provided for @savedToDownloads.
   ///
   /// In ar, this message translates to:
-  /// **'اتحفظ في التنزيلات ← Wasl'**
+  /// **'اتحفظ في التنزيلات ← Ganbak'**
   String get savedToDownloads;
 
   /// No description provided for @saveFileFailed.
@@ -2069,13 +2069,13 @@ abstract class AppLocalizations {
   /// No description provided for @searchWifiHint.
   ///
   /// In ar, this message translates to:
-  /// **'أي حد فاتح Wasl على نفس الواي فاي (أو متوصل بالهوت سبوت بتاعك) هيظهر هنا لوحده.'**
+  /// **'أي حد فاتح جنبك على نفس الواي فاي (أو متوصل بالهوت سبوت بتاعك) هيظهر هنا لوحده.'**
   String get searchWifiHint;
 
   /// No description provided for @searchBtHint.
   ///
   /// In ar, this message translates to:
-  /// **'أي حد قريب فاتح Wasl على البلوتوث هيظهر هنا لوحده. البحث بياخد من ثواني لدقيقة.'**
+  /// **'أي حد قريب فاتح جنبك على البلوتوث هيظهر هنا لوحده. البحث بياخد من ثواني لدقيقة.'**
   String get searchBtHint;
 
   /// No description provided for @peopleTapToTalk.
@@ -4757,7 +4757,7 @@ abstract class AppLocalizations {
   /// No description provided for @netOfferTitle.
   ///
   /// In ar, this message translates to:
-  /// **'{name} فاتح شبكة جنبك جنبك'**
+  /// **'{name} فاتح شبكة جنبك'**
   String netOfferTitle(String name);
 
   /// No description provided for @netOfferSub.

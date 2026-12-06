@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -105,6 +106,19 @@ void main() {
       expect(find.text('شبكة Mesh'), findsOneWidget);
     });
   }
+
+  // بعد تغيير الاسم لجنبك فضل «Wasl» في نصوص عربي، و«شبكة وصل جنبك» بقت «شبكة جنبك جنبك»
+  test('مفيش نص فيه الاسم القديم', () {
+    for (final f in ['lib/l10n/app_ar.arb', 'lib/l10n/app_en.arb']) {
+      final arb = jsonDecode(File(f).readAsStringSync()) as Map<String, dynamic>;
+      for (final e in arb.entries) {
+        if (e.key.startsWith('@') || e.value is! String) continue;
+        final v = e.value as String;
+        expect(v.contains(RegExp('wasl', caseSensitive: false)), isFalse, reason: '$f ${e.key}: $v');
+        expect(v.contains('جنبك جنبك'), isFalse, reason: '$f ${e.key}: $v');
+      }
+    }
+  });
 
   test('اللغة الافتراضية: عربي لو الجهاز عربي، وغير كده إنجليزي', () {
     expect(L10n.resolve(const Locale('ar', 'EG')).languageCode, 'ar');
