@@ -376,6 +376,18 @@ void main() {
       expect(gone, isTrue);
     });
 
+    // على الموبايلات: البلوتوث وقف يوصّل الرسايل ثواني (كان بيحاول يتصل بموبايل مشي)، فالجار اختفى والشات قفل
+    test('جار مباشر وصلته شغالة بيفضل موجود لحد ما الوصلة نفسها تتقفل', () async {
+      final a = await device('a'), b = await device('b');
+      b.link.silence = const Duration(seconds: 3);
+      net.connect(a.id, b.id);
+      await waitFor(() => b.router.reachable(a.id));
+      a.link.hold = (_) => true; // a مبيوصلّوش منه أي حاجة
+      await Future<void>.delayed(const Duration(milliseconds: 2000));
+      expect(b.router.reachable(a.id), isTrue, reason: 'nodeTtl هنا 900 ms بس الوصلة لسه مقفلتش');
+      await waitFor(() => !b.router.reachable(a.id), what: 'link cut after its silence limit');
+    });
+
     test('الطريق البطيء: جار على بلوتوث، أو مفيش طريق معروف وفيه وصلة بلوتوث', () async {
       final a = await device('a'), b = await device('b'), c = await device('c');
       net.connect(a.id, b.id);

@@ -34,6 +34,9 @@ abstract class MeshLink extends ChangeNotifier {
   /// وصلة بطيئة (بلوتوث): الملفات بتبعت أجزاء أقل مرة واحدة عشان "أنا موجود" متستناش وراها.
   bool isSlow(String link) => false;
 
+  /// وصلة ساكتة المدة دي بيقفلها الـ [MeshRouter] (null = الافتراضي بتاعه).
+  Duration? silenceLimit(String link) => null;
+
   bool get supportsVideo;
   bool get supportsCalls;
 

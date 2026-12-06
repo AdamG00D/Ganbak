@@ -27,6 +27,11 @@ class NearbyLink extends MeshLink {
   /// endpointId ← معرّف الجهاز (الاسم المُعلن).
   final Map<String, String> _found = {};
   final DialTurns _turns = DialTurns();
+
+  /// طلب الاتصال اللي لسه مستني (واحد بس في المرة: الطلب بيشغل البلوتوث لحد دقيقة والوصلات التانية بتقف معاه).
+  String? _dialing;
+  DateTime _dialingSince = DateTime.fromMillisecondsSinceEpoch(0);
+  static const _dialTimeout = Duration(seconds: 75);
   final Set<String> _pending = {};
   final Set<String> _connected = {};
   final Set<String> _outgoing = {};
@@ -59,6 +64,10 @@ class NearbyLink extends MeshLink {
 
   @override
   bool isSlow(String link) => true;
+
+  /// البلوتوث ساعات بيقف ثواني (محاولة اتصال بجهاز تاني)، وNearby عنده متابعة خاصة بيه وبيقول لما الوصلة تقع بجد.
+  @override
+  Duration silenceLimit(String link) => const Duration(seconds: 30);
 
   @override
   Future<void> start() async {
@@ -115,7 +124,22 @@ class NearbyLink extends MeshLink {
     if (!_found.containsKey(endpointId)) Diag.log('bt', 'found ep=$endpointId node=${Diag.short(nodeId)}');
     _found[endpointId] = nodeId;
     _turns.seen(endpointId, DateTime.now());
+    _forgetStale(nodeId, endpointId);
     _maybeRequest(endpointId);
+  }
+
+  /// عناوين قديمة لنفس الجهاز (قبل ما يعيد تشغيل التطبيق أو البلوتوث): منحاولش نتصل بيها.
+  void _forgetStale(String nodeId, String current) {
+    for (final e in [for (final f in _found.entries) if (f.value == nodeId && f.key != current) f.key]) {
+      if (_connected.contains(e) || _pending.contains(e)) continue;
+      Diag.log('bt', 'stale ep=$e');
+      _found.remove(e);
+      _turns.forget(e);
+    }
+  }
+
+  void _dialDone(String endpointId) {
+    if (_dialing == endpointId) _dialing = null;
   }
 
   void _onLost(String? endpointId) {
@@ -136,8 +160,12 @@ class NearbyLink extends MeshLink {
     if (!_running || node == null) return;
     if (_connected.contains(endpointId) || _pending.contains(endpointId) || isLinked(node)) return;
     if (_connected.length + _pending.length >= _maxLinks) return;
+    final now = DateTime.now();
+    if (_dialing != null && now.difference(_dialingSince) < _dialTimeout) return;
     // صاحب المعرّف الأصغر بيبدأ؛ التاني بيجرب بعد شوية لو مفيش حاجة حصلت
-    if (!_turns.tryNow(endpointId, iAmSmaller: myId.compareTo(node) < 0, now: DateTime.now())) return;
+    if (!_turns.tryNow(endpointId, iAmSmaller: myId.compareTo(node) < 0, now: now)) return;
+    _dialing = endpointId;
+    _dialingSince = now;
     _pending.add(endpointId);
     _outgoing.add(endpointId);
     Diag.log('bt', 'dial ep=$endpointId smaller=${myId.compareTo(node) < 0}');
@@ -151,6 +179,8 @@ class NearbyLink extends MeshLink {
         )
         .catchError((Object e) {
       Diag.log('bt', 'dial-failed ep=$endpointId ${_code(e)}');
+      _dialDone(endpointId);
+      _turns.failed(endpointId, DateTime.now());
       _pending.remove(endpointId);
       _outgoing.remove(endpointId);
       return false;
@@ -191,14 +221,19 @@ class NearbyLink extends MeshLink {
 
   void _onResult(String endpointId, Status result) {
     Diag.log('bt', 'result ep=$endpointId ${result.name} links=${_connected.length}');
+    _dialDone(endpointId);
     _pending.remove(endpointId);
     if (result == Status.CONNECTED && _running) {
+      _turns.connected(endpointId);
+      final node = _found[endpointId];
+      if (node != null) _forgetStale(node, endpointId);
       _connected.add(endpointId);
       onUp?.call(endpointId);
       for (final frame in _early.remove(endpointId) ?? const <String>[]) {
         onFrame?.call(endpointId, frame);
       }
     } else {
+      if (_outgoing.contains(endpointId)) _turns.failed(endpointId, DateTime.now());
       _outgoing.remove(endpointId);
       _early.remove(endpointId);
     }
@@ -206,6 +241,7 @@ class NearbyLink extends MeshLink {
 
   void _onDisconnected(String endpointId) {
     if (_connected.contains(endpointId)) Diag.log('bt', 'disconnected ep=$endpointId');
+    _dialDone(endpointId);
     _pending.remove(endpointId);
     _outgoing.remove(endpointId);
     _early.remove(endpointId);
@@ -246,6 +282,7 @@ class NearbyLink extends MeshLink {
     }
     _found.clear();
     _turns.clear();
+    _dialing = null;
     _pending.clear();
     _outgoing.clear();
     _early.clear();

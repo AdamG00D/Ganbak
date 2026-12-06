@@ -72,6 +72,12 @@ class DualLink extends MeshLink {
   }
 
   @override
+  Duration? silenceLimit(String link) {
+    final (child, id) = _split(link);
+    return child.silenceLimit(id);
+  }
+
+  @override
   bool get supportsVideo => wifi.supportsVideo;
 
   @override

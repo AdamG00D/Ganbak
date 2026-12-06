@@ -386,3 +386,10 @@ a phone's large-font setting): any text that spills out of its box fails the run
   sid opens a session; at most 4 new incoming sessions per peer every 10 s. Test `test/peer_link_test.dart`
   reproduces the phone case (stale hellos from both sides delivered at once): storms on the old code, converges now.
   Note: `ui_test` starts a real Wi-Fi hub, so it can flake while a phone runs Ganbak on the same Wi-Fi.
+- 2026-12-06 — Retest fix B: a phone that leaves no longer chokes the others' Bluetooth links. NearbyLink keeps one
+  connection request in flight at a time, forgets older endpoints of the same node (after a restart), and backs off
+  after failures (30 s / 60 s / 2 min, then stops until Nearby finds it again — `DialTurns.failed/parked`). Bluetooth
+  links are cut after 30 s of silence (`MeshLink.silenceLimit`) instead of 10.5 s, and a direct neighbour stays listed
+  while its link is up (signed presence < 2 min). Tests in `dial_turns_test.dart` + `mesh_test.dart`. Still to do for
+  B: AGENTS / PROTOCOL wording + security note. Next: fix C (Bluetooth group-file pacing), fix D (game emojis), then
+  a new profile build + phone retest (owner's OK).

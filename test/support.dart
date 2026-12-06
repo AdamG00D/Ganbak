@@ -51,6 +51,12 @@ class MemoryLink extends MeshLink {
   @override
   bool isSlow(String link) => slow;
 
+  /// مدة السكوت قبل ما الموجّه يقفل الوصلة (null = الافتراضي).
+  Duration? silence;
+
+  @override
+  Duration? silenceLimit(String link) => silence;
+
   @override
   int maxFrame = 30000;
 

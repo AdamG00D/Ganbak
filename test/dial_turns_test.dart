@@ -72,4 +72,39 @@ void main() {
     turns.seen('e', at(100));
     expect(turns.tryNow('e', iAmSmaller: false, now: at(105)), isFalse);
   });
+
+  // على الموبايلات: محاولة اتصال بموبايل مشي بتعطّل البلوتوث لحد دقيقة، والوصلات التانية بتقف معاها
+  test('المحاولة الفاشلة: 30 ثم 60 ثم 120 ثانية، وبعد 3 مرات بنبطّل لحد ما يتلاقى تاني', () {
+    final t = DialTurns(rng: Random(1))..seen('e', t0);
+    expect(t.tryNow('e', iAmSmaller: true, now: t0), isTrue);
+    t.failed('e', at(1));
+    expect(t.tryNow('e', iAmSmaller: true, now: at(20)), isFalse);
+    expect(t.tryNow('e', iAmSmaller: true, now: at(32)), isTrue);
+    t.failed('e', at(40));
+    expect(t.tryNow('e', iAmSmaller: true, now: at(90)), isFalse);
+    expect(t.tryNow('e', iAmSmaller: true, now: at(101)), isTrue);
+    t.failed('e', at(110));
+    expect(t.parked('e'), isTrue);
+    expect(t.tryNow('e', iAmSmaller: true, now: at(1000)), isFalse);
+    // البلوتوث لقاه تاني: نرجع نحاول
+    t.seen('e', at(1001));
+    expect(t.parked('e'), isFalse);
+    expect(t.tryNow('e', iAmSmaller: true, now: at(1001)), isTrue);
+  });
+
+  test('اتوصلنا: الفشل اللي فات بيتنسي', () {
+    final t = DialTurns(rng: Random(1))..seen('e', t0);
+    t.failed('e', t0);
+    t.failed('e', at(31));
+    t.connected('e');
+    t.reset('e', at(100)); // الوصلة وقعت بعدها
+    expect(t.tryNow('e', iAmSmaller: true, now: at(100)), isTrue);
+  });
+
+  test('فشل لجهاز مش في القايمة ميتسجلش', () {
+    final t = DialTurns(rng: Random(1));
+    t.failed('ghost', t0);
+    t.seen('ghost', at(1));
+    expect(t.tryNow('ghost', iAmSmaller: true, now: at(1)), isTrue);
+  });
 }

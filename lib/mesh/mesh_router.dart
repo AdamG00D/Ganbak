@@ -814,12 +814,15 @@ class MeshRouter extends ChangeNotifier {
     // وصلة ميتة (الجهاز اختفى من غير ما يقفل الاتصال): نقفلها عشان يقدر يرجع بوصلة جديدة
     for (final linkId in _linkToNode.keys.toList()) {
       final last = _lastRx[linkId];
-      if (last != null && now.difference(last) > linkTtl) {
+      if (last != null && now.difference(last) > (link.silenceLimit(linkId) ?? linkTtl)) {
         Diag.log('mesh', 'link-silent $linkId ${now.difference(last).inMilliseconds}ms');
         link.drop(linkId);
       }
     }
     for (final n in nodes.values.toList()) {
+      // جار مباشر وصلته لسه شغالة: بيفضل موجود لحد ما الوصلة نفسها تتقفل (البلوتوث ساعات بيقف ثواني)،
+      // بشرط "أنا موجود" موقّع منه من قريب
+      if (_nodeToLink.containsKey(n.id) && now.difference(n._presenceAt) < presenceVouch) continue;
       if (now.difference(n.lastSeen) > nodeTtl) {
         Diag.log('mesh', 'node-expired ${Diag.short(n.id)} presence=${now.difference(n._presenceAt).inSeconds}s');
         _removeNode(n.id);
