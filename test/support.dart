@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:ganbak/mesh/lan_link.dart';
 import 'package:ganbak/mesh/mesh_link.dart';
 
 /// شبكة وهمية في الذاكرة: بنوصّل الأجهزة ببعض زي ما نحب (خط، نجمة...).
@@ -115,3 +116,31 @@ Future<void> waitFor(bool Function() test, {Duration timeout = const Duration(se
     await Future<void>.delayed(const Duration(milliseconds: 20));
   }
 }
+
+/// "واي فاي" للاختبارات وصور الشاشات: الشاشات بتشوفه [LanLink] عادي (كارت شبكة جنبك، الاتصال بالعنوان...) بس
+/// مبيفتحش ولا socket — موبايل شغّال على نفس الواي فاي جنب الجهاز مبيوصلّوش ومبيدخلش في الاختبار.
+class QuietLanLink extends LanLink {
+  QuietLanLink(super.myId);
+
+  @override
+  Future<void> start() async {
+    localAddresses = const ['192.168.1.10'];
+    setPhase(LinkPhase.running);
+  }
+
+  @override
+  Future<void> retry() async {}
+
+  @override
+  Future<bool> connectToAddress(String ip) async => false;
+
+  @override
+  Future<void> send(String link, String frame) async => throw StateError('closed');
+
+  @override
+  void drop(String link) {}
+
+  @override
+  Future<void> stop() async => setPhase(LinkPhase.idle);
+}
+

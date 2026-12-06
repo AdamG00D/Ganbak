@@ -450,3 +450,9 @@ a phone's large-font setting): any text that spills out of its box fails the run
   although Bluetooth was working. In "Both" it's now a one-line row ("No Wi-Fi — on Bluetooth only" + "Open Wi-Fi",
   `_NoWifiLine`, string `wifiOffBluetoothOnly`); Wi-Fi-only mode keeps the full card, and a Bluetooth failure still
   shows its own card. Checked on the tablet: en dark, ar light, 1.3× text.
+- 2026-12-06 — Tests isolated from the real Wi-Fi: `ui_test` and the screenshot tool started the hub on the machine's
+  real Wi-Fi, so a phone running Ganbak on the same network joined in (it failed `ui_test` with a stray reaction, and
+  could have shown up in README screenshots). Both now use `QuietLanLink` (`test/support.dart`): a `LanLink` the
+  screens treat as normal Wi-Fi (Ganbak network card, connect by address) that opens no sockets. Checked with a fake
+  phone on the real Wi-Fi: the old `ui_test` failed the same way, the new one and all screenshots pass, and no
+  screenshot changed beyond the usual run-to-run differences (times, random ids). No app code changed.

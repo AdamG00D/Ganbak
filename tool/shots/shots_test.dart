@@ -79,7 +79,7 @@ void main() {
     Future<void> world(WidgetTester tester) async {
       if (hub.running) return;
       await tester.runAsync(() async {
-        await hub.start(TransportKind.wifi);
+        await Sample.startHub(hub);
         await Sample.fill(hub);
       });
     }
@@ -204,7 +204,7 @@ void main() {
     Future<void> world(WidgetTester tester) async {
       if (hub.running) return;
       await tester.runAsync(() async {
-        await hub.start(TransportKind.wifi);
+        await Sample.startHub(hub);
         await Sample.fill(hub);
       });
     }
@@ -311,7 +311,7 @@ void main() {
     Future<void> world(WidgetTester tester) async {
       if (hub.running) return;
       await tester.runAsync(() async {
-        await hub.start(TransportKind.wifi);
+        await Sample.startHub(hub);
         await Sample.fill(hub);
       });
     }
@@ -411,7 +411,7 @@ void main() {
     Future<void> world(WidgetTester tester) async {
       if (hub.running) return;
       await tester.runAsync(() async {
-        await hub.start(TransportKind.wifi);
+        await Sample.startHub(hub);
         await Sample.fill(hub);
       });
     }
@@ -527,7 +527,7 @@ void main() {
     Future<void> world(WidgetTester tester) async {
       if (hub.running) return;
       await tester.runAsync(() async {
-        await hub.start(TransportKind.wifi);
+        await Sample.startHub(hub);
         await Sample.fill(hub);
       });
     }

@@ -1,8 +1,11 @@
+// ignore_for_file: invalid_use_of_visible_for_testing_member
 import 'dart:typed_data';
 
 import 'package:ganbak/features/chat/core/chat_session.dart';
 import 'package:ganbak/features/hub/chat_hub.dart';
 import 'package:ganbak/mesh/mesh_router.dart';
+
+import '../../test/support.dart';
 
 /// بيانات تجريبية للصور: ناس حواليك، محادثات، جروبات.
 class Sample {
@@ -32,7 +35,12 @@ class Sample {
     status: MessageStatus.queued,
   );
 
-  /// الهب لازم يكون شغال (hub.start).
+  /// يشغّل الهب على "واي فاي" ساكت ([QuietLanLink]) — مش الواي فاي الحقيقي: موبايل شغّال عليه جنبك على نفس الشبكة
+  /// كان ممكن يظهر في الصور.
+  static Future<void> startHub(ChatHub hub) =>
+      hub.start(TransportKind.wifi, testLink: QuietLanLink(hub.myId));
+
+  /// الهب لازم يكون شغال ([startHub]).
   static Future<void> fill(ChatHub hub) async {
     final r = hub.router!;
     for (final n in [

@@ -24,6 +24,8 @@ import 'package:ganbak/features/onboarding/profile_editor.dart';
 import 'package:ganbak/features/settings/settings_screen.dart';
 import 'package:ganbak/mesh/mesh_router.dart';
 
+import 'support.dart';
+
 Widget app(Widget home, {Brightness brightness = Brightness.light, Locale locale = const Locale('ar')}) {
   L10n.use(locale);
   return MaterialApp(
@@ -149,7 +151,9 @@ void main() {
   testWidgets('الرئيسية على الواي فاي: جروب جديد وشاشة المحادثة', (tester) async {
     phone(tester);
     final hub = ChatHub.instance;
-    await tester.runAsync(() => hub.start(TransportKind.wifi));
+    // واي فاي ساكت، مش الحقيقي: موبايل شغّال عليه جنبك على نفس الشبكة كان بيدخل في الاختبار (يتصل ويبعت حاجات)
+    // فيفشل من غير ما يكون فيه غلط
+    await tester.runAsync(() => hub.start(TransportKind.wifi, testLink: QuietLanLink(hub.myId)));
     addTearDown(() => tester.runAsync(hub.stop));
     await tester.pumpWidget(app(const HomeScreen(kind: TransportKind.wifi)));
     await tester.pump(const Duration(milliseconds: 300));
