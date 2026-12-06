@@ -446,3 +446,7 @@ a phone's large-font setting): any text that spills out of its box fails the run
   and `ChatSession.directWifi` → `canSendVideo` / `fileLimit` = Bluetooth's 50 MB otherwise), whatever my own mode.
   Test `test/route_limits_test.dart`; on the phones the buttons are gone for the far phone and a real call with the
   direct neighbour still connects.
+- 2026-12-06 — "Both" with Wi-Fi off: the big red "Not connected to any network" card was shown on top of every page
+  although Bluetooth was working. In "Both" it's now a one-line row ("No Wi-Fi — on Bluetooth only" + "Open Wi-Fi",
+  `_NoWifiLine`, string `wifiOffBluetoothOnly`); Wi-Fi-only mode keeps the full card, and a Bluetooth failure still
+  shows its own card. Checked on the tablet: en dark, ar light, 1.3× text.

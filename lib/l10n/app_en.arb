@@ -292,6 +292,7 @@
   "peopleNearby": "{count, plural, =1{1 person nearby} other{{count} people nearby}}",
   "tryAgain": "Try again",
   "openWifi": "Open Wi-Fi",
+  "wifiOffBluetoothOnly": "No Wi-Fi — on Bluetooth only",
   "yesterday": "Yesterday",
   "unpin": "Unpin",
   "pin": "Pin to top",

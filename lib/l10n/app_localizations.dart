@@ -1850,6 +1850,12 @@ abstract class AppLocalizations {
   /// **'افتح الواي فاي'**
   String get openWifi;
 
+  /// No description provided for @wifiOffBluetoothOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش واي فاي — شغال بالبلوتوث بس'**
+  String get wifiOffBluetoothOnly;
+
   /// No description provided for @yesterday.
   ///
   /// In ar, this message translates to:

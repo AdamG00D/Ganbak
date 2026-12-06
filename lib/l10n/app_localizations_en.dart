@@ -975,6 +975,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openWifi => 'Open Wi-Fi';
 
   @override
+  String get wifiOffBluetoothOnly => 'No Wi-Fi — on Bluetooth only';
+
+  @override
   String get yesterday => 'Yesterday';
 
   @override

@@ -386,9 +386,12 @@ class _TopBar extends StatelessWidget {
 
 /// مشاكل الشبكة (واي فاي مقفول، خدمات Google ناقصة...) مع زر الحل.
 class _LinkProblems extends StatelessWidget {
-  const _LinkProblems({required this.link});
+  const _LinkProblems({required this.link, this.compact = false});
 
   final MeshLink link;
+
+  /// "الاتنين مع بعض": الواي فاي مش متوصل بس البلوتوث شغال — سطر صغير بدل الكارت الكبير (الناس لسه شايفة بعض).
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -397,12 +400,13 @@ class _LinkProblems extends StatelessWidget {
     if (l is DualLink) {
       return Column(
         mainAxisSize: MainAxisSize.min,
-        children: [_LinkProblems(link: l.wifi), _LinkProblems(link: l.bluetooth)],
+        children: [_LinkProblems(link: l.wifi, compact: true), _LinkProblems(link: l.bluetooth)],
       );
     }
     final failed = l.phase == LinkPhase.failed;
     final noNetwork = l is LanLink && l.phase == LinkPhase.running && !l.hasNetwork;
     if (l.error == null && !noNetwork) return const SizedBox.shrink();
+    if (compact && l.error == null) return const _NoWifiLine();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: l.error != null
@@ -435,6 +439,44 @@ class _LinkProblems extends StatelessWidget {
                 ),
               ],
             ),
+    );
+  }
+}
+
+/// سطر صغير: مفيش واي فاي، والبلوتوث شغال.
+class _NoWifiLine extends StatelessWidget {
+  const _NoWifiLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 4, 4, 4),
+        decoration: BoxDecoration(
+          color: p.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: p.border),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.wifi_off_rounded, size: 18, color: p.textMuted),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                context.l10n.wifiOffBluetoothOnly,
+                style: TextStyle(color: p.textMuted, fontSize: 13.5, fontWeight: FontWeight.w600),
+              ),
+            ),
+            TextButton(
+              onPressed: SystemBridge.openWifiSettings,
+              style: TextButton.styleFrom(foregroundColor: p.accentInk, minimumSize: const Size(0, 40)),
+              child: Text(context.l10n.openWifi),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

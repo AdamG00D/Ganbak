@@ -966,6 +966,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openWifi => 'افتح الواي فاي';
 
   @override
+  String get wifiOffBluetoothOnly => 'مفيش واي فاي — شغال بالبلوتوث بس';
+
+  @override
   String get yesterday => 'أمس';
 
   @override
