@@ -351,3 +351,6 @@ a phone's large-font setting): any text that spills out of its box fails the run
   they're normal and points to the fingerprint. Test in `share_test.dart`.
 - 2026-12-06 — Fix 7/10: file sizes no longer flip in Arabic («KB 217» → «217 KB»): `formatSize` wraps the size in
   an LTR isolate. Test: `test/format_size_test.dart` (lays the line out RTL and checks the number is before the unit).
+- 2026-12-06 — Fix 8/10: the direct-game lobby said "Waiting for The other side to accept" — and always, because it
+  looked the peer up by an empty id. It now uses the chat's title («مستنيين كريم يوافق»), with a lowercase fallback
+  string `gameWaitingOther`. Test in `games_ui_test.dart`.

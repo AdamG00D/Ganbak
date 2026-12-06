@@ -114,7 +114,7 @@ class _GameScreenState extends State<GameScreen> {
   Widget _body() {
     switch (room.phase) {
       case RoomPhase.lobby:
-        return GameLobby(room: room);
+        return GameLobby(room: room, peer: widget.title);
       case RoomPhase.closed:
         return _Closed(room: room);
       case RoomPhase.playing:
@@ -198,9 +198,12 @@ class _TopBar extends StatelessWidget {
 // ---------------- اللوبي ----------------
 
 class GameLobby extends StatelessWidget {
-  const GameLobby({super.key, required this.room});
+  const GameLobby({super.key, required this.room, this.peer});
 
   final GameRoom room;
+
+  /// اسم التاني في لعبة بين اتنين (عنوان المحادثة).
+  final String? peer;
 
   @override
   Widget build(BuildContext context) {
@@ -229,7 +232,7 @@ class GameLobby extends StatelessWidget {
                     Text(
                       direct
                           ? (room.isHost
-                                ? l.gameWaitingPeer(_other(room, l))
+                                ? (peer == null ? l.gameWaitingOther : l.gameWaitingPeer(peer!))
                                 : l.gameInviteFrom(room.nameOf(room.host), GameLook.name(k, l)))
                           : l.gameSeats('${room.players.length}', '${k.maxPlayers}'),
                       style: TextStyle(
@@ -301,10 +304,6 @@ class GameLobby extends StatelessWidget {
     );
   }
 
-  static String _other(GameRoom room, AppLocalizations l) {
-    final c = ChatHub.instance.directFor(room.host == room.myId ? '' : room.host);
-    return c?.title ?? l.theOtherSide;
-  }
 }
 
 /// اختيارات المسابقة (صاحب الغرفة قبل ما يبدأ).

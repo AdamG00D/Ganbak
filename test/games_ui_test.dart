@@ -147,6 +147,20 @@ void main() {
     expect(room.rng.runtimeType.toString(), Random.secure().runtimeType.toString());
   });
 
+  // كان دايمًا "The other side" (بحرف كبير في نص الجملة) حتى لو اسم التاني معروف
+  testWidgets('اللوبي بيقول اسم اللي مستنيينه', (tester) async {
+    phone(tester);
+    for (final (title, text) in [('كريم', 'مستنيين كريم يوافق'), (null, 'مستنيين الطرف التاني يوافق')]) {
+      final room = GameRoom(id: '00112233aabe', kind: GameKind.xo, host: me, link: _Link(), autoStart: true)
+        ..openLobby('أنا');
+      await tester.pumpWidget(_app(GameScreen(room: room, title: title)));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text(text), findsOneWidget);
+      room.close(RoomEnd.ended);
+      await tester.pump();
+    }
+  });
+
   testWidgets('النتيجة: كل رقم جنب صاحبه (بالعربي من اليمين للشمال)', (tester) async {
     phone(tester);
     final other = others.first;

@@ -3121,4 +3121,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get netHidePass => 'Hide';
+
+  @override
+  String get gameWaitingOther => 'Waiting for the other side to accept';
 }

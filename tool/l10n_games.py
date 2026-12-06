@@ -31,6 +31,7 @@ S = {
     'gameWatch': ('اتفرج', 'Watch'),
     'gameWaitingHost': ('مستنيين {name} يبدأ', 'Waiting for {name} to start'),
     'gameWaitingPeer': ('مستنيين {name} يوافق', 'Waiting for {name} to accept'),
+    'gameWaitingOther': ('مستنيين الطرف التاني يوافق', 'Waiting for the other side to accept'),
     'gameSeats': ('{n} من {max}', '{n} of {max}'),
     'gameNeedMore': ('محتاجين {n} كمان عشان تبدأ', '{n} more needed to start'),
     'gameDoneCard': ('اللعبة خلصت', 'Game over'),

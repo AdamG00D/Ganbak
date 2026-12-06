@@ -3085,4 +3085,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get netHidePass => 'اخفي';
+
+  @override
+  String get gameWaitingOther => 'مستنيين الطرف التاني يوافق';
 }

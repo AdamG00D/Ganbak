@@ -5413,6 +5413,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اخفي'**
   String get netHidePass;
+
+  /// No description provided for @gameWaitingOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستنيين الطرف التاني يوافق'**
+  String get gameWaitingOther;
 }
 
 class _AppLocalizationsDelegate
