@@ -71,8 +71,11 @@ class _PickList extends StatelessWidget {
 }
 
 /// كارت سري: بيتخبّى لحد ما تدوس عليه (عشان اللي جنبك ميشوفش).
+/// وهو مقفول لونه واحد للكل — لو اللون بيتغير حسب الدور، اللي جنبك يعرف إنك الجاسوس / المافيا من غير ما يقرا.
 class _SecretCard extends StatefulWidget {
   const _SecretCard({required this.color, required this.child, required this.label});
+
+  /// لون الدور — بيبان بس بعد ما الكارت يتفتح.
   final Color color;
   final Widget child;
   final String label;
@@ -87,9 +90,11 @@ class _SecretCardState extends State<_SecretCard> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final fg = Palette.onColor(widget.color);
+    final color = _shown ? widget.color : GameColors.spy;
+    final fg = Palette.onColor(color);
     return StitchedBox(
-      color: widget.color,
+      key: const ValueKey('secret-card'),
+      color: color,
       pattern: true,
       radius: 22,
       onTap: () => setState(() => _shown = !_shown),

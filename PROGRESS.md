@@ -332,3 +332,5 @@ a phone's large-font setting): any text that spills out of its box fails the run
   issues. Owner decided: **chats are saved by default** from now on. Fixes next, one commit each; then a debug build
   (owner's OK) to retest on the phones.
 
+- 2026-12-06 — Fix 1/10: the hidden role card (Who's the spy / Mafia) is one neutral colour for everyone; the role
+  colour (red for spy / mafia) shows only after tapping. Widget test: hidden colour is the same for every role.

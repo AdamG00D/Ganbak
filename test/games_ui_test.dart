@@ -10,6 +10,7 @@ import 'package:ganbak/features/games/engines/engines.dart';
 import 'package:ganbak/features/games/ui/game_help.dart';
 import 'package:ganbak/features/games/ui/game_screen.dart';
 import 'package:ganbak/l10n/l10n.dart';
+import 'package:ganbak/widgets/identity.dart';
 
 class _Link implements RoomLink {
   @override
@@ -93,6 +94,52 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  // الكارت المقفول لازم يبقى بنفس اللون لكل الأدوار: اللي جنبك ميعرفش إنك الجاسوس / المافيا من اللون
+  group('الكارت السري مقفول: نفس اللون لكل الأدوار', () {
+    Future<(Color, Color)> card(WidgetTester tester, GameKind kind, void Function(GameRoom room) setup) async {
+      phone(tester);
+      final room = GameRoom(id: '00112233aabd', kind: kind, host: others.first, link: _Link())
+        ..players = [me, ...others.take(3)]
+        ..phase = RoomPhase.playing;
+      setup(room);
+      await tester.pumpWidget(_app(GameScreen(room: room)));
+      await tester.pump(const Duration(milliseconds: 200));
+      final box = find.byKey(const ValueKey('secret-card'));
+      final hidden = tester.widget<StitchedBox>(box).color;
+      await tester.tap(box);
+      await tester.pump(const Duration(milliseconds: 300));
+      final shown = tester.widget<StitchedBox>(box).color;
+      expect(tester.takeException(), isNull);
+      return (hidden, shown);
+    }
+
+    void spy(GameRoom room, bool isSpy) {
+      room.view = {'phase': 'talk', 'cat': 'أكلات|Food', 'order': room.players, 'turn': me};
+      room.local['role@${room.round}'] = isSpy ? {'spy': true} : {'spy': false, 'w': 0};
+    }
+
+    void mafia(GameRoom room, String role) {
+      room.view = {'phase': 'talk', 'day': 1, 'alive': room.players, 'order': room.players};
+      room.secret = {'role': role};
+    }
+
+    testWidgets('مين الجاسوس', (tester) async {
+      final asSpy = await card(tester, GameKind.spy, (r) => spy(r, true));
+      final asPlayer = await card(tester, GameKind.spy, (r) => spy(r, false));
+      expect(asSpy.$1, asPlayer.$1);
+      expect(asSpy.$2, isNot(asPlayer.$2)); // لما يتفتح بس، الجاسوس لونه غير
+    });
+
+    testWidgets('المافيا', (tester) async {
+      final colors = [
+        for (final role in ['mafia', 'citizen', 'doctor', 'detective'])
+          await card(tester, GameKind.mafia, (r) => mafia(r, role)),
+      ];
+      expect(colors.map((c) => c.$1).toSet(), hasLength(1));
+      expect(colors.first.$2, isNot(colors[1].$2));
+    });
+  });
 
   test('الأرقام العشوائية للقواعد بتيجي من Random.secure في التطبيق', () {
     // الغرفة من غير rng بتستخدم Random.secure (محدش يقدر يتوقع الأدوار أو الكروت)
