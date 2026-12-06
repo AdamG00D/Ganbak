@@ -655,6 +655,7 @@ class ChatHub extends ChangeNotifier with WidgetsBindingObserver {
       maxFrame: () => r.maxFrame,
     );
     s
+      ..slowRoute = (() => r.slowRouteTo(peerId))
       ..verifyPeer = (key) async {
         final bytes = base64.decode(key);
         // مفتاح التوقيع من "أنا موجود" (أو المحفوظ) — المعرّف لازم يطلع هاش المفتاحين

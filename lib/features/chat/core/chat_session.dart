@@ -397,6 +397,9 @@ class ChatSession extends ChangeNotifier {
   /// أقصى حجم للفيديو أو الملف (الواي فاي أكبر بكتير من البلوتوث).
   final int maxFileBytes;
 
+  /// الطريق للتاني بيعدّي على بلوتوث؟ (الـ hub بيحطها) — بيصغّر الأجزاء اللي بتتبعت مرة واحدة.
+  bool Function()? slowRoute;
+
   final Duration heartbeatEvery;
   final Duration lostAfter;
 
@@ -834,8 +837,8 @@ class ChatSession extends ChangeNotifier {
     notifyListeners();
 
     final chunk = chunkSizeFor(channel.transport.maxFrame);
-    // حوالي 4 ميجا في الطريق بالكتير
-    final window = (4 * 1024 * 1024 ~/ chunk).clamp(8, 64);
+    // حوالي 4 ميجا في الطريق بالكتير — وعلى البلوتوث أقل بكتير، عشان "أنا موجود" متستناش ورا الملف في الطابور
+    final window = windowFor(chunk, slow: slowRoute?.call() ?? false);
     final o = _OutgoingFile(msg, file, _safeExt(cleanName ?? file.path, kind), chunk, window);
     _outgoing[msg.id] = o;
     unawaited(_runOutgoing(o));
@@ -1041,6 +1044,12 @@ class ChatSession extends ChangeNotifier {
   }
 
   /// حجم الجزء الخام بحيث الإطار المشفر (Base64 مرتين) يفضل تحت الحد.
+  /// أجزاء الملف اللي ممكن تبقى في الطريق من غير تأكيد (ثابتة طول الملف: التاني بيأكّد كل ربعها).
+  static int windowFor(int chunk, {required bool slow}) =>
+      ((slow ? slowWindowBytes : fastWindowBytes) ~/ chunk).clamp(8, 64);
+  static const fastWindowBytes = 4 * 1024 * 1024;
+  static const slowWindowBytes = 128 * 1024;
+
   static int chunkSizeFor(int maxFrame) => math.max(4096, (((maxFrame - 64) * 3 ~/ 4) - 256) * 3 ~/ 4);
 
   static String safeExt(String path, MediaKind kind) => _safeExt(path, kind);

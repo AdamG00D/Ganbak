@@ -57,6 +57,9 @@ class NearbyLink extends MeshLink {
   bool isOutgoing(String link) => _outgoing.contains(link);
 
   @override
+  bool isSlow(String link) => true;
+
+  @override
   Future<void> start() async {
     if (_running) return;
     _running = true;

@@ -188,6 +188,9 @@ class MeshNode {
 
   /// آخر "أنا موجود" منه (عشان نوصّله للجيران الجداد على طول).
   String? _lastPresence;
+
+  /// إمتى آخر "أنا موجود" موقّع وصل منه.
+  DateTime _presenceAt = DateTime.now();
 }
 
 class _Assembly {
@@ -218,6 +221,7 @@ class MeshRouter extends ChangeNotifier {
     required this.sign,
     this.presenceEvery = const Duration(seconds: 3),
     this.nodeTtl = const Duration(seconds: 11),
+    this.presenceVouch = const Duration(minutes: 2),
   }) : myId = link.myId {
     link
       ..onUp = _onLinkUp
@@ -247,6 +251,9 @@ class MeshRouter extends ChangeNotifier {
 
   final Duration presenceEvery;
   final Duration nodeTtl;
+
+  /// جار مباشر بيفضل موجود طول ما وصلته شغالة لحد المدة دي من آخر "أنا موجود" موقّع منه.
+  final Duration presenceVouch;
 
   /// الأجهزة اللي واصلين لها دلوقتي.
   final Map<String, MeshNode> nodes = {};
@@ -302,6 +309,13 @@ class MeshRouter extends ChangeNotifier {
   int get neighborCount => _nodeToLink.length;
 
   bool isDirect(String id) => _nodeToLink.containsKey(id);
+
+  /// الطريق للجهاز ده بيعدّي على وصلة بطيئة (بلوتوث)؟ لو مش معروف (هنبث) يبقى آه لو فيه أي وصلة بطيئة.
+  bool slowRouteTo(String id) {
+    final linkId = _nodeToLink[id] ?? _nodeToLink[_routes[id]];
+    if (linkId != null) return link.isSlow(linkId);
+    return _nodeToLink.values.any(link.isSlow);
+  }
 
   /// الوصلة المباشرة للجهاز ده (null = مش جار مباشر).
   String? linkOf(String id) => _nodeToLink[id];
@@ -534,12 +548,24 @@ class MeshRouter extends ChangeNotifier {
   void _onLinkFrame(String linkId, String frame) {
     if (!_running || frame.length > maxAssembled + 512) return;
     _lastRx[linkId] = DateTime.now();
+    _vouch(linkId);
     if (frame.startsWith('F|')) {
       final whole = _assemble(linkId, frame);
       if (whole != null) _onWholeFrame(linkId, whole);
       return;
     }
     _onWholeFrame(linkId, frame);
+  }
+
+  /// أي حاجة جاية على وصلة جار مباشر بتثبت إنه لسه موجود. من غيرها، "أنا موجود" بتاعته بتستنى ورا ملف كبير
+  /// في طابور البلوتوث، فبيختفي من عندنا وسط النقل والمحادثة تقفل. بس لو كان فيه إعلان موقّع منه من قريب
+  /// ([presenceVouch]) — الوصلة لوحدها مش إثبات على هويته.
+  void _vouch(String linkId) {
+    final id = _linkToNode[linkId];
+    if (id == null || _nodeToLink[id] != linkId) return;
+    final n = nodes[id];
+    final now = DateTime.now();
+    if (n != null && n.hops == 1 && now.difference(n._presenceAt) < presenceVouch) n.lastSeen = now;
   }
 
   /// بيجمّع أجزاء إطار كبير (بتوصل بالترتيب على نفس الوصلة). يرجّع الإطار لما يكمل.
@@ -738,6 +764,7 @@ class MeshRouter extends ChangeNotifier {
       ..sos = sos
       ..hops = newHops
       ..lastSeen = DateTime.now()
+      .._presenceAt = DateTime.now()
       .._lastPresence = raw;
     if (direct) {
       _neighborsOf[src] = {

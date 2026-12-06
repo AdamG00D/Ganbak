@@ -24,11 +24,12 @@ import 'support.dart';
 
 /// جهاز كامل للاختبار: بروفايل + موجّه + محادثات خاصة بنفس منطق التطبيق.
 class Device {
-  Device(this.profile, this.link, this.root) {
+  Device(this.profile, this.link, this.root, {Duration presenceVouch = const Duration(minutes: 2)}) {
     router = MeshRouter(
       link: link,
       presenceEvery: const Duration(milliseconds: 150),
       nodeTtl: const Duration(milliseconds: 900),
+      presenceVouch: presenceVouch,
       describe: () => {
         'n': profile.name,
         'c': profile.color,
@@ -258,9 +259,9 @@ void main() {
   late MemoryNet net;
   final devices = <Device>[];
 
-  Future<Device> device(String name) async {
+  Future<Device> device(String name, {Duration presenceVouch = const Duration(minutes: 2)}) async {
     final p = await Profile.fromSeed(Kdf.randomBytes(32), name: name, color: 1);
-    final d = Device(p, net.add(p.id), tmp);
+    final d = Device(p, net.add(p.id), tmp, presenceVouch: presenceVouch);
     devices.add(d);
     await d.router.start();
     return d;
@@ -342,6 +343,55 @@ void main() {
       b.link.dead = false;
       net.connect(b.id, a.id);
       await waitFor(() => a.router.isDirect(b.id) && a.router.reachable(b.id), what: 'back');
+    });
+
+    // على البلوتوث: "أنا موجود" بتستنى ورا أجزاء ملف كبير، والتاني كان بيشيله من القايمة وسط النقل
+    test('جار مباشر بيبعت حاجات بيفضل موجود حتى لو "أنا موجود" بتاعته متأخرة', () async {
+      final a = await device('a'), b = await device('b');
+      net.connect(a.id, b.id);
+      await waitFor(() => b.router.reachable(a.id) && a.router.reachable(b.id));
+      a.link.hold = (f) => f.startsWith('P|');
+      for (var i = 0; i < 20; i++) {
+        await a.router.sendControl(b.id, {'t': 'noop'});
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        expect(b.router.reachable(a.id), isTrue, reason: 'بعد ${i * 100} ms'); // nodeTtl هنا 900 ms
+      }
+      // ولو سكت خالص بيختفي عادي
+      await waitFor(() => !b.router.reachable(a.id), what: 'silent neighbour expires');
+    });
+
+    test('من غير إعلان موقّع من قريب، الوصلة لوحدها متخليهوش موجود', () async {
+      final a = await device('a'), b = await device('b', presenceVouch: const Duration(milliseconds: 300));
+      net.connect(a.id, b.id);
+      await waitFor(() => b.router.reachable(a.id));
+      a.link.hold = (f) => f.startsWith('P|');
+      final stop = DateTime.now().add(const Duration(seconds: 3));
+      var gone = false;
+      while (DateTime.now().isBefore(stop) && !gone) {
+        await a.router.sendControl(b.id, {'t': 'noop'});
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        gone = !b.router.reachable(a.id);
+      }
+      // بعد 300 ms + nodeTtl من غير إعلان موقّع بيختفي، حتى والوصلة شغالة
+      expect(gone, isTrue);
+    });
+
+    test('الطريق البطيء: جار على بلوتوث، أو مفيش طريق معروف وفيه وصلة بلوتوث', () async {
+      final a = await device('a'), b = await device('b'), c = await device('c');
+      net.connect(a.id, b.id);
+      net.connect(b.id, c.id);
+      await waitFor(() => a.router.reachable(c.id) && c.router.reachable(a.id));
+      expect(a.router.slowRouteTo(b.id), isFalse);
+      a.link.slow = true;
+      expect(a.router.slowRouteTo(b.id), isTrue);
+      expect(a.router.slowRouteTo(c.id), isTrue); // عن طريق b
+      expect(a.router.slowRouteTo('0123456789abcdef'), isTrue); // مش معروف: هنبث على البلوتوث
+      a.link.slow = false;
+      expect(a.router.slowRouteTo('0123456789abcdef'), isFalse);
+      // الملف على البلوتوث: حوالي 128 KB في الطريق بدل 4 ميجا
+      final chunk = ChatSession.chunkSizeFor(30000 - 128);
+      expect(ChatSession.windowFor(chunk, slow: true) * chunk, lessThan(160 * 1024));
+      expect(ChatSession.windowFor(chunk, slow: false), 64);
     });
 
     test('شبكة كاملة: البث مبيتكررش من غير لازمة', () async {

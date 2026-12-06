@@ -31,6 +31,9 @@ abstract class MeshLink extends ChangeNotifier {
   /// أولوية الوصلة لو فيه وصلتين لنفس الجهاز (الأعلى بيكسب — الواي فاي قبل البلوتوث).
   int rank(String link) => 0;
 
+  /// وصلة بطيئة (بلوتوث): الملفات بتبعت أجزاء أقل مرة واحدة عشان "أنا موجود" متستناش وراها.
+  bool isSlow(String link) => false;
+
   bool get supportsVideo;
   bool get supportsCalls;
 

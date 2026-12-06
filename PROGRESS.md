@@ -361,3 +361,11 @@ a phone's large-font setting): any text that spills out of its box fails the run
   for users who never touched the switch; whoever turned it off keeps it off). Reason: with saving off the phone
   forgot everyone when the hub stopped, so offline messages from "known people" were refused. Updated the "how it
   works" text, SECURITY (en/ar), READMEs, AGENTS, PROTOCOL, CONTRIBUTING (en/ar), store description, ui_test.
+- 2026-12-06 — Fix 4/10: big Bluetooth transfer no longer makes the receiver show "Not connected". Cause: the
+  sender pushed up to 64 chunks (~1 MB) into Nearby's single ordered queue, its presence waited behind them, and the
+  receiver dropped the node after 11 s (→ session detached → reconnect + resume). Now (a) any frame on a direct
+  neighbour's link keeps it listed, for up to 2 min after its last signed presence (`MeshRouter.presenceVouch`), and
+  (b) direct files keep ~128 KB in flight when the route's first hop is Bluetooth (`MeshLink.isSlow`,
+  `MeshRouter.slowRouteTo`, `ChatSession.windowFor`). Group files (paced, no acks) unchanged — watch them in the
+  retest. Accepted limit noted in SECURITY (en/ar). Tests in `mesh_test.dart`. All 10 fixes done; next: debug build
+  + phone retest when the owner says.

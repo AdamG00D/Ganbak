@@ -78,7 +78,9 @@ Rules:
   verifies, and `t` is not older than the last presence accepted from that node (`t` only grows on the sender, even if
   its clock goes back). The sender re-signs only when the content changes or every 5 minutes; receivers skip the
   signature check for a `d` they already verified. An `sos` is ignored when `t` is more than 30 minutes old (no
-  replaying an SOS after it stopped). Sent every 3 s; a node silent for 11 s is gone.
+  replaying an SOS after it stopped). Sent every 3 s; a node silent for 11 s is gone. Any frame on a direct
+  neighbour's link also counts as "still here", for up to 2 min after its last signed presence (a big Bluetooth
+  transfer can hold its presence back in the link's queue).
 - **Ganbak network** (`w`, only while the node hosts one): `{s: SSID (≤ 32), p: passphrase (8–63, empty if open),
   x: security 0 open • 1 WPA2 • 2 WPA3 • 3 WPA3/WPA2}`. The node runs an Android Local-Only Hotspot (no internet);
   direct neighbours (hops = 1) are offered to join it, which moves their link to Wi-Fi (see §2). Invalid values
@@ -143,7 +145,8 @@ Packet kinds (`k`): `msg` (`id, text, ts, rp?, fw?`), `ack`, `typing`, `read {id
 
 File transfer: `file-start {id, mk, size, ext, name?, cs, n, ae, …}` → `file-chunk {id, i, d}` … →
 `file-end {id, sha}`. The receiver acks every `ae` chunks (`file-ack {id, got, need?}`); the sender keeps at most
-`window` chunks unacknowledged and resumes from `got` after a reconnect (up to 90 s).
+`window` chunks unacknowledged and resumes from `got` after a reconnect (up to 90 s). The window is ~4 MiB of
+chunks (8–64), ~128 KiB when the route's first hop is Bluetooth; it's fixed for the whole file (`ae` = window / 4).
 
 ## 5. Groups
 

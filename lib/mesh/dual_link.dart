@@ -66,6 +66,12 @@ class DualLink extends MeshLink {
   int rank(String link) => isWifi(link) ? 1 : 0;
 
   @override
+  bool isSlow(String link) {
+    final (child, id) = _split(link);
+    return child.isSlow(id);
+  }
+
+  @override
   bool get supportsVideo => wifi.supportsVideo;
 
   @override

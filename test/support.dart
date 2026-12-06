@@ -42,6 +42,15 @@ class MemoryLink extends MeshLink {
   /// الجهاز "مات" من غير ما يقفل الاتصال: اللي بيتبعتله بيضيع، وهو مبيبعتش.
   bool dead = false;
 
+  /// إطارات بتطلع منه ومبتوصلش (زي "أنا موجود" واقفة ورا ملف كبير في طابور البلوتوث).
+  bool Function(String frame)? hold;
+
+  /// وصلة بطيئة (زي البلوتوث).
+  bool slow = false;
+
+  @override
+  bool isSlow(String link) => slow;
+
   @override
   int maxFrame = 30000;
 
@@ -76,7 +85,7 @@ class MemoryLink extends MeshLink {
   Future<void> send(String link, String frame) async {
     final w = _wires[link];
     if (w == null) throw StateError('closed');
-    if (dead || w.$1.dead) return;
+    if (dead || w.$1.dead || (hold?.call(frame) ?? false)) return;
     sent++;
     // التسليم في دورة تانية زي الشبكة الحقيقية
     await Future<void>.delayed(Duration.zero);
