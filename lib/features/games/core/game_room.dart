@@ -329,12 +329,25 @@ class GameRoom extends ChangeNotifier {
     return t.length > 24 ? t.substring(0, 24) : t;
   }
 
+  /// التفاعل بيفضل ظاهر المدة دي (الأنيميشن في [FloatingReactions] على قدها).
+  static const reactionLife = Duration(milliseconds: 4000);
+
+  /// أقصى عدد تفاعلات ظاهرة لنفس الشخص (كل واحد في مكان جنب التاني).
+  static const reactionSlots = 4;
+
   void _addReaction(String who, String e) {
-    final r = GameReaction(who, e);
+    final mine = [for (final r in reactions) if (r.who == who) r];
+    if (mine.length >= reactionSlots) reactions.remove(mine.first);
+    final taken = {for (final r in mine.skip(mine.length >= reactionSlots ? 1 : 0)) r.slot};
+    var slot = 0;
+    while (taken.contains(slot)) {
+      slot++;
+    }
+    final r = GameReaction(who, e, slot: slot);
     reactions.add(r);
     if (reactions.length > 12) reactions.removeAt(0);
     notifyListeners();
-    Timer(const Duration(milliseconds: 2600), () {
+    Timer(reactionLife + const Duration(milliseconds: 200), () {
       if (reactions.remove(r)) notifyListeners();
     });
   }
@@ -606,9 +619,12 @@ class GameSay {
 }
 
 class GameReaction {
-  GameReaction(this.who, this.emoji);
+  GameReaction(this.who, this.emoji, {this.slot = 0});
   final String who;
   final String emoji;
+
+  /// مكانه بين تفاعلات نفس الشخص الظاهرة دلوقتي (0 = النص، وبعدها يمين وشمال بالتبادل).
+  final int slot;
 }
 
 /// التفاعلات السريعة المسموحة في الألعاب.

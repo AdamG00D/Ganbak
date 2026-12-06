@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -521,7 +523,8 @@ class ReactionBar extends StatelessWidget {
   }
 }
 
-/// التفاعلات بتطلع من تحت وتطير لفوق وتختفي.
+/// التفاعلات بتطلع من تحت: بتنط وتكبر، بتفضل باينة وهي طالعة لفوق بالراحة، وبتختفي في آخر ثانية بس.
+/// كذا واحد من نفس الشخص بيتفرشوا جنب بعض بدل ما يركبوا على بعض.
 class FloatingReactions extends StatelessWidget {
   const FloatingReactions({super.key, required this.room});
   final GameRoom room;
@@ -536,14 +539,26 @@ class FloatingReactions extends StatelessWidget {
             TweenAnimationBuilder<double>(
               key: ObjectKey(r),
               tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 2400),
-              curve: Curves.easeOutCubic,
+              duration: GameRoom.reactionLife,
               builder: (context, t, child) {
-                final x = (r.who.hashCode % 1000) / 1000 * (box.maxWidth - 120) + 20;
+                final ms = t * GameRoom.reactionLife.inMilliseconds;
+                final total = GameRoom.reactionLife.inMilliseconds;
+                // بتنط في أول 450 ms، وبتختفي في آخر ثانية بس
+                final pop = Curves.easeOutBack.transform((ms / 450).clamp(0.0, 1.0));
+                final fade = ((total - ms) / 1000).clamp(0.0, 1.0);
+                final rise = Curves.easeOutQuad.transform(t);
+                // كل شخص له مكان ثابت، واللي بعده من نفس الشخص يمين وشمال بالتبادل (على قد عرض الفقاعة)
+                final side = r.slot == 0 ? 0.0 : (r.slot.isOdd ? 1 : -1) * ((r.slot + 1) ~/ 2) * 84.0;
+                final usable = math.max(4.0, box.maxWidth - 110);
+                final base = 84 + (r.who.hashCode.abs() % 1000) / 1000 * math.max(0.0, usable - 168);
+                final x = (base + side).clamp(4.0, usable).toDouble();
                 return PositionedDirectional(
                   start: x,
-                  bottom: 70 + t * box.maxHeight * 0.45,
-                  child: Opacity(opacity: (1 - t).clamp(0.0, 1.0), child: child),
+                  bottom: 70 + rise * box.maxHeight * 0.4,
+                  child: Opacity(
+                    opacity: math.min(fade, (ms / 120).clamp(0.0, 1.0)),
+                    child: Transform.scale(scale: 0.4 + 0.6 * pop, child: child),
+                  ),
                 );
               },
               child: Container(
@@ -556,7 +571,7 @@ class FloatingReactions extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(r.emoji, style: const TextStyle(fontSize: 26)),
+                    Text(r.emoji, style: const TextStyle(fontSize: 30)),
                     const SizedBox(width: 4),
                     Text(
                       room.nameOf(r.who),

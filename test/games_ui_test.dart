@@ -203,4 +203,27 @@ void main() {
     room.close(RoomEnd.ended);
     await tester.pump();
   });
+
+  testWidgets('الإيموجي: بتفضل 4 ثواني، وكذا واحد من نفس الشخص بيتفرشوا (بحد أقصى 4)', (tester) async {
+    phone(tester);
+    final room = GameRoom(id: '00112233aabb', kind: GameKind.xo, host: me, link: _Link(), engineFactory: createEngine)
+      ..players = [me, others.first];
+    room.start();
+    await tester.pumpWidget(_app(GameScreen(room: room)));
+    for (final e in ['😂', '🔥', '👏', '😱', '🤝']) {
+      room.react(e);
+    }
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(room.reactions.length, GameRoom.reactionSlots, reason: 'الأقدم بيمشي');
+    expect(room.reactions.map((r) => r.slot).toSet().length, GameRoom.reactionSlots, reason: 'كل واحد في مكان');
+    // في النص لسه باينة كلها
+    await tester.pump(const Duration(milliseconds: 2500));
+    expect(room.reactions.length, GameRoom.reactionSlots);
+    expect(find.descendant(of: find.byType(FloatingReactions), matching: find.text('🤝')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(milliseconds: 2000));
+    expect(room.reactions, isEmpty);
+    room.close(RoomEnd.ended);
+    await tester.pump();
+  });
 }

@@ -409,3 +409,9 @@ a phone's large-font setting): any text that spills out of its box fails the run
   PeerLink now counts a pending attach as "my dial in progress" (and as `busy`); `ChatSession.attach` is numbered so
   a slower, older attach can't overwrite a newer one, and `detach` cancels a pending one. Deterministic test (both id
   orders) fails on the old code. Security: no wire change; the 4-per-10-s cap still bounds attaches from hellos.
+- 2026-12-06 — Retest fix D (owner): game emoji reactions stay 4 s instead of 2.4 — pop in with a small bounce,
+  drift up slowly, fade only in the last second; emoji 26 → 30. Several from one person fan out sideways
+  (`GameReaction.slot`, ≤ `GameRoom.reactionSlots` = 4 on screen per person, the oldest goes). Test in
+  `games_ui_test.dart`; new screenshot `game-reactions` (ar/en × light/dark) checked. Security review: incoming `rx`
+  was already limited to the fixed set, players only, one per person every 400 ms; the per-person cap also bounds
+  what one player can put on screen. Next: owner's OK for a new profile build + phone retest.

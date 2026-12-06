@@ -251,6 +251,25 @@ void main() {
 
     testWidgets('games xo', (tester) async => room(tester, 'game-xo', GameSamples.xo));
     testWidgets('games xo won', (tester) async => room(tester, 'game-xo-won', GameSamples.xoWon));
+    testWidgets('games reactions', (tester) async {
+      Shots.phone(tester);
+      await world(tester);
+      late GameRoom r;
+      await tester.runAsync(() async => r = await GameSamples.xo(hub.myId));
+      await Shots.shoot(
+        tester,
+        'game-reactions',
+        () => GameScreen(room: r, title: 'كريم'),
+        then: (t) async {
+          for (final e in ['😂', '🔥', '👏']) {
+            r.react(e);
+            await t.pump(const Duration(milliseconds: 250));
+          }
+          await t.pump(const Duration(milliseconds: 900));
+        },
+      );
+      await tester.pump(const Duration(seconds: 5));
+    });
     testWidgets('games c4', (tester) async => room(tester, 'game-c4', GameSamples.connect4));
     testWidgets('games dots', (tester) async => room(tester, 'game-dots', GameSamples.dots));
     testWidgets('games memory', (tester) async => room(tester, 'game-memory', GameSamples.memory));
