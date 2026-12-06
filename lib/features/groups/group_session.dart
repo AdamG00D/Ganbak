@@ -129,7 +129,9 @@ class GroupSession extends ChatSession {
   static const unsigned = {'fc', 'typ'};
 
   final int chunkSize;
-  final Duration pacing;
+
+  /// المهلة بعد كل جزء من ملف (حسب حجمه) عشان البث ميسبقش أبطأ وصلة.
+  final Duration Function(int bytes) pacing;
   final List<int> _aad;
 
   final Map<String, _GroupIncoming> _incoming = {};
@@ -447,7 +449,8 @@ class GroupSession extends ChatSession {
           media.progress = progress;
           notifyListeners();
         }
-        if (pacing > Duration.zero) await Future<void>.delayed(pacing);
+        final wait = pacing(bytes.length);
+        if (wait > Duration.zero) await Future<void>.delayed(wait);
       }
       hash.close();
       await _emit({'k': 'fe', 'id': msg.id, 'sha': Kdf.hex((await hash.hash()).bytes)});

@@ -73,7 +73,7 @@ class MemoryLink extends MeshLink {
   int get groupFileLimit => 8 * 1024 * 1024;
 
   @override
-  Duration get floodPacing => Duration.zero;
+  int get floodRate => 0;
 
   @override
   bool isOutgoing(String link) => _wires[link]?.$2 ?? false;

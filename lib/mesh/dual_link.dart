@@ -91,7 +91,7 @@ class DualLink extends MeshLink {
   int get groupFileLimit => bluetooth.groupFileLimit;
 
   @override
-  Duration get floodPacing => bluetooth.floodPacing;
+  int get floodRate => bluetooth.floodRate;
 
   @override
   bool isOutgoing(String link) {

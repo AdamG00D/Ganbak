@@ -44,8 +44,13 @@ abstract class MeshLink extends ChangeNotifier {
   int get directFileLimit;
   int get groupFileLimit;
 
-  /// مهلة صغيرة بين أجزاء ملفات الجروبات (البلوتوث أبطأ).
-  Duration get floodPacing;
+  /// سرعة بث ملفات الجروبات (بايت من الملف في الثانية، 0 = من غير حد). البلوتوث بطيء: لو بعتنا أسرع منه الأجزاء
+  /// بتتكوّم في الطابور والرسايل و"أنا موجود" بيستنوا وراها دقايق (اتشاف على الموبايلات).
+  int get floodRate;
+
+  /// المهلة بعد جزء حجمه [bytes] عشان منعدّيش [rate].
+  static Duration paceFor(int bytes, int rate) =>
+      rate <= 0 || bytes <= 0 ? Duration.zero : Duration(milliseconds: bytes * 1000 ~/ rate);
 
   // ---- بيربطهم الـ MeshRouter ----
   void Function(String link)? onUp;

@@ -396,3 +396,10 @@ a phone's large-font setting): any text that spills out of its box fails the run
   silence limit. Review: the advertised Bluetooth id isn't proven, so a device claiming someone's id can make us forget
   their real endpoint (they still dial us) and a device that never answers holds our single dial ≤ 75 s per try
   (backoff, parked after 3) — noted in SECURITY (en/ar) §9. Hardening: NearbyLink remembers at most 64 endpoints.
+- 2026-12-06 — Retest fix C: group files over Bluetooth were sent ~10× faster than the link carries (60 ms per
+  ~16 KB chunk), so chunks piled up in the queue and messages / presence / handshakes waited minutes behind them.
+  `MeshLink.floodPacing` became `floodRate` (file bytes per second: Bluetooth 24 KiB/s, Wi-Fi unlimited); the group
+  session waits `MeshLink.paceFor(chunk, rate)` after each chunk, only while the router has a Bluetooth neighbour
+  (`hasSlowLink`) — Wi-Fi-only stays at full speed. Same real speed, other traffic interleaves. Test
+  `test/group_pacing_test.dart`. Security review: sender-side timing only, nothing new from the network; a chunk
+  every ≤ 2 s stays far below the receiver's 40 s stall cut.

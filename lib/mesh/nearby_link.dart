@@ -60,7 +60,7 @@ class NearbyLink extends MeshLink {
   int get groupFileLimit => 8 * 1024 * 1024;
 
   @override
-  Duration get floodPacing => const Duration(milliseconds: 60);
+  int get floodRate => 24 * 1024;
 
   @override
   bool isOutgoing(String link) => _outgoing.contains(link);

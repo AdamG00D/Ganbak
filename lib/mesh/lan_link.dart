@@ -69,7 +69,7 @@ class LanLink extends MeshLink {
   int get groupFileLimit => 30 * 1024 * 1024;
 
   @override
-  Duration get floodPacing => Duration.zero;
+  int get floodRate => 0;
 
   @override
   bool isOutgoing(String link) => _conns[link]?.outgoing ?? false;

@@ -189,7 +189,7 @@ class Device {
       transmit: (b) => router.sendGroup(info.id, b),
       online: () => router.neighborCount > 0,
       chunkSize: ChatSession.chunkSizeFor(router.maxFrame).clamp(4096, 48 * 1024),
-      pacing: Duration.zero,
+      pacing: (_) => Duration.zero,
       allowVideo: true,
       maxFileBytes: 8 * 1024 * 1024,
       mediaRoot: root,

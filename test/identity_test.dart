@@ -65,7 +65,7 @@ void main() {
           transmit: (body) async => sent.putIfAbsent(p.id, () => []).add(body),
           online: () => true,
           chunkSize: 4096,
-          pacing: Duration.zero,
+          pacing: (_) => Duration.zero,
           allowVideo: false,
           maxFileBytes: 1024 * 1024,
           mediaRoot: tmp,

@@ -182,7 +182,7 @@ a file is checked at the end against the SHA-256 in the signed `fe`, and a fake 
 |---|---|
 | `msg` | `id, text, ts, rp?, mn? {id: name}, fw?` |
 | `edit` / `del` | `id` (+ `text`) — own messages only |
-| `fs` / `fc` / `fe` / `fx` | file start / chunk / end (SHA-256) / cancel — broadcast in order, no acks, size-limited |
+| `fs` / `fc` / `fe` / `fx` | file start / chunk / end (SHA-256) / cancel — broadcast in order, no acks, size-limited; while any neighbour is on Bluetooth the sender paces chunks to ~24 KiB of file per second (`MeshLink.floodRate`) so other traffic isn't stuck behind them |
 | `typ` | typing now |
 | `rd` | `ids` — "I read these" |
 | `rx` | `id, e, o` — reaction on message `id` whose author is `o` (`e` empty = remove) |

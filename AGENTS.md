@@ -174,7 +174,7 @@ android/app/src/main/kotlin/com/adam/ganbak/
   ≤ 4 new incoming sessions / 10 s. If the first frame can't leave the device the session reports `'lost'` at once.
 - **File transfer** (direct): `file-start` → `file-chunk`s → `file-end` (SHA-256), receiver acks every `ackEvery`,
   sender keeps ≤ `window` chunks in flight, resumes after reconnect. Groups: `fs`/`fc`/`fe` broadcast in order, no acks,
-  size-limited (`MeshLink.groupFileLimit`).
+  size-limited (`MeshLink.groupFileLimit`), paced to `MeshLink.floodRate` while a Bluetooth neighbour is linked.
 - **Groups**: body = base64(AES-GCM(groupKey, json), aad `wasl/group/v1|<id>`). open key = SHA-256 of the id (public by
   design); password key = Argon2id(password, salt from id); ask key = random, handed over sealed with
   `Box.pairKey(owner, member)`. `check` = HKDF of the key, used to validate passwords/grants. A packet whose `s`

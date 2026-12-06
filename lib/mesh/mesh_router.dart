@@ -316,8 +316,11 @@ class MeshRouter extends ChangeNotifier {
   bool slowRouteTo(String id) {
     final linkId = _nodeToLink[id] ?? _nodeToLink[_routes[id]];
     if (linkId != null) return link.isSlow(linkId);
-    return _nodeToLink.values.any(link.isSlow);
+    return hasSlowLink;
   }
+
+  /// فيه جار مباشر على وصلة بطيئة (بلوتوث)؟ البث بيعدّي على كل الوصلات، فالأبطأ هي اللي بتحدد.
+  bool get hasSlowLink => _nodeToLink.values.any(link.isSlow);
 
   /// الوصلة المباشرة للجهاز ده (null = مش جار مباشر).
   String? linkOf(String id) => _nodeToLink[id];

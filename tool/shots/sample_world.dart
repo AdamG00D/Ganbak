@@ -88,7 +88,7 @@ class WorldPeer {
       transmit: (b) => router.sendGroup(info.id, b),
       online: () => router.neighborCount > 0,
       chunkSize: 32 * 1024,
-      pacing: Duration.zero,
+      pacing: (_) => Duration.zero,
       allowVideo: true,
       maxFileBytes: 8 * 1024 * 1024,
       mediaRoot: root,

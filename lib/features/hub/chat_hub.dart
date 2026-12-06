@@ -876,7 +876,7 @@ class ChatHub extends ChangeNotifier with WidgetsBindingObserver {
       transmit: (body) => r.sendGroup(info.id, body),
       online: () => r.neighborCount > 0,
       chunkSize: ChatSession.chunkSizeFor(r.maxFrame).clamp(4096, 48 * 1024),
-      pacing: l.floodPacing,
+      pacing: (bytes) => r.hasSlowLink ? MeshLink.paceFor(bytes, l.floodRate) : Duration.zero,
       allowVideo: l.supportsVideo,
       maxFileBytes: l.groupFileLimit,
       sign: _me.sign,
