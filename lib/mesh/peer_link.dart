@@ -46,7 +46,11 @@ class PeerLink {
   final List<DateTime> _incoming = [];
   static const _maxIncoming = 4;
 
-  bool get busy => session.state == SessionState.ready || session.state == SessionState.securing;
+  /// ربط لسه بيتعمل (المفتاح المؤقت بيتولّد): الجلسة لسه مبقتش "securing" بس إحنا خلاص بدأنا.
+  int _attaching = 0;
+
+  bool get busy =>
+      _attaching > 0 || session.state == SessionState.ready || session.state == SessionState.securing;
 
   /// يبدأ اتصال جديد (لو مفيش واحد شغال أو بيتعمل).
   void dial() {
@@ -61,7 +65,8 @@ class PeerLink {
     _sid = sid;
     final t = CallbackTransport(sender: (frame) => send('$sid|$frame'), maxFrame: maxFrame() - 16);
     _transport = t;
-    session.attach(t);
+    _attaching++;
+    session.attach(t).catchError((Object _) {}).whenComplete(() => _attaching--);
   }
 
   void _retire(String sid) {
@@ -89,7 +94,9 @@ class PeerLink {
     // جلسة خلصت (اتبدلت، أو بتاعتي وقفلت): مبنرجعلهاش
     if (_retired.contains(sid) || sid == _sid) return false;
     if (!frame.startsWith('{"t":"hello"')) return false;
-    final mineInProgress = _dialed && session.state == SessionState.securing;
+    // المحاولة بتاعتي لسه شغالة — حتى لو لسه بتولّد المفتاح (من غيرها، لو الاتنين بدأوا في نفس اللحظة، كل واحد
+    // بيروح على رقم التاني ويرمي رقمه، والاتنين يعلقوا)
+    final mineInProgress = _dialed && (_attaching > 0 || session.state == SessionState.securing);
     if (mineInProgress && myId.compareTo(peerId) < 0) return false;
     final now = DateTime.now();
     _incoming.removeWhere((at) => now.difference(at) > incomingWindow);

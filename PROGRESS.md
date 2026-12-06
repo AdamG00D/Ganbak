@@ -403,3 +403,9 @@ a phone's large-font setting): any text that spills out of its box fails the run
   (`hasSlowLink`) — Wi-Fi-only stays at full speed. Same real speed, other traffic interleaves. Test
   `test/group_pacing_test.dart`. Security review: sender-side timing only, nothing new from the network; a chunk
   every ≤ 2 s stays far below the receiver's 40 s stall cut.
+- 2026-12-06 — Fix A follow-up: `peer_link_test` failed now and then. Real race: right after `dial()` the session is
+  still generating its ephemeral key (not yet `securing`), so a hello from the other side arriving in that moment
+  wasn't seen as a simultaneous dial — both sides switched to the other's sid and retired their own, and stuck.
+  PeerLink now counts a pending attach as "my dial in progress" (and as `busy`); `ChatSession.attach` is numbered so
+  a slower, older attach can't overwrite a newer one, and `detach` cancels a pending one. Deterministic test (both id
+  orders) fails on the old code. Security: no wire change; the 4-per-10-s cap still bounds attaches from hellos.

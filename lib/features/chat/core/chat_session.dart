@@ -483,16 +483,21 @@ class ChatSession extends ChangeNotifier {
   bool get everConnected => _everReady;
   bool _everReady = false;
 
+  /// رقم آخر [attach] — عشان ربط قديم لسه بيخلص ميغطّيش على الأحدث.
+  int _attachGen = 0;
+
   /// ربط وسيلة نقل جديدة (اتصال أول أو إعادة اتصال).
   Future<void> attach(FrameTransport transport) async {
+    // لو اتنادت تاني قبل ما دي تخلص، الأحدث هي اللي تكسب (وإلا قناة قديمة ممكن تخلص بعدها وتاخد مكانها)
+    final gen = ++_attachGen;
     await _dropChannel();
-    if (_disposed) {
+    if (_disposed || gen != _attachGen) {
       await transport.close();
       return;
     }
     // مفتاح مؤقت جديد لكل اتصال
     final (keyPair, publicKey) = await SecureChannel.newIdentity();
-    if (_disposed) {
+    if (_disposed || gen != _attachGen) {
       await transport.close();
       return;
     }
@@ -1336,6 +1341,7 @@ class ChatSession extends ChangeNotifier {
 
   /// قطع الاتصال الحالي من غير ما المحادثة تخلص (الرسايل بتفضل، والملفات بتستنى).
   Future<void> detach({bool sayBye = true}) async {
+    _attachGen++; // ربط لسه بيتعمل يتلغي
     if (_channel == null) return;
     await _dropChannel(sayBye: sayBye);
     _typingTimer?.cancel();

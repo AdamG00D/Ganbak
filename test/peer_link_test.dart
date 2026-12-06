@@ -100,6 +100,28 @@ void main() {
     await b.session.detach(sayBye: false);
   });
 
+  test('الاتنين بيتصلوا في نفس اللحظة والـ hello بتوصل والمفتاح لسه بيتولّد: بيتوصلوا', () async {
+    for (final smallerWaits in [true, false]) {
+      final (a, b, wire) = await pair();
+      final aSmaller = a.myId.compareTo(a.peerId) < 0;
+      // "late" بدأ والـ hello بتاعه لسه مطلعتش؛ "early" الـ hello بتاعه على السلك
+      final (early, late, lateIsA) = (aSmaller == smallerWaits) ? (b, a, true) : (a, b, false);
+      early.dial();
+      for (var i = 0; i < 100 && wire.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      final hello = wire.removeAt(0).$2;
+      late.dial();
+      expect(late.session.state, isNot(SessionState.securing), reason: 'المفتاح لسه بيتولّد');
+      late.onFrame(hello);
+      expect(await pump(a, b, wire), isNot(-1));
+      expect(a.session.state, SessionState.ready, reason: 'lateIsA=$lateIsA smallerWaits=$smallerWaits');
+      expect(b.session.state, SessionState.ready, reason: 'lateIsA=$lateIsA smallerWaits=$smallerWaits');
+      await a.session.detach(sayBye: false);
+      await b.session.detach(sayBye: false);
+    }
+  });
+
   test('إطار على رقم جلسة خلصت بيترمي، حتى لو hello', () async {
     final (a, b, wire) = await pair();
     a.dial();
