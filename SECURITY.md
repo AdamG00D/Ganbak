@@ -58,7 +58,8 @@ These are known and documented so nobody relies on something that isn't there:
    The id a phone advertises on Bluetooth isn't proven until its signed presence arrives, so a device advertising
    someone else's id can make your phone skip dialling their real Bluetooth address for a while (they still connect
    by dialling you), and a device that never answers a connection request holds your phone's single Bluetooth dial
-   for up to 75 s each time (failed dials back off and stop after 3).
+   for up to 75 s each time (failed dials back off and stop after 3). A device that keeps connecting and dropping
+   makes your phone restart its Bluetooth search, at most every 15 s.
 10. **No external audit yet.** The code is open so anyone can review it.
 
 ## Games

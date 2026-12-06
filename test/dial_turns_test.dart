@@ -107,4 +107,39 @@ void main() {
     t.seen('ghost', at(1));
     expect(t.tryNow('ghost', iAmSmaller: true, now: at(1)), isTrue);
   });
+
+  test('الوصلة وقعت: منطلبوش لحد ما البلوتوث يلاقيه تاني (طلب لجهاز مشي بيعلّق البلوتوث دقيقة)', () {
+    final t = DialTurns(rng: Random(1));
+    final t0 = DateTime(2026);
+    t.seen('e', t0);
+    expect(t.tryNow('e', iAmSmaller: true, now: t0), isTrue);
+    final drop = t0.add(const Duration(minutes: 1));
+    t.reset('e', drop);
+    t.dropped('e', drop);
+    expect(t.suspect('e', drop), isTrue);
+    expect(t.tryNow('e', iAmSmaller: true, now: drop.add(const Duration(seconds: 30))), isFalse);
+    expect(t.anySuspect(drop.add(const Duration(seconds: 2)), atLeast: const Duration(seconds: 5)), isFalse);
+    expect(t.anySuspect(drop.add(const Duration(seconds: 6)), atLeast: const Duration(seconds: 5)), isTrue);
+    // البحث لقاه تاني: نطلبه على طول
+    final again = drop.add(const Duration(seconds: 20));
+    t.seen('e', again);
+    expect(t.suspect('e', again), isFalse);
+    expect(t.tryNow('e', iAmSmaller: true, now: again), isTrue);
+  });
+
+  test('مشكوك فيه ومتلاقاش: بعد suspectFor نرجع نحاول عادي، واتوصلنا بيلغي الشك', () {
+    final t = DialTurns(rng: Random(1));
+    final t0 = DateTime(2026);
+    t.seen('e', t0);
+    t.dropped('e', t0);
+    expect(t.tryNow('e', iAmSmaller: true, now: t0.add(const Duration(seconds: 119))), isFalse);
+    expect(t.tryNow('e', iAmSmaller: true, now: t0.add(DialTurns.suspectFor)), isTrue);
+    expect(t.anySuspect(t0.add(DialTurns.suspectFor)), isFalse);
+    t.dropped('e', t0);
+    t.connected('e');
+    expect(t.suspect('e', t0), isFalse);
+    // جهاز مش في القايمة ميتسجلش
+    t.dropped('x', t0);
+    expect(t.anySuspect(t0), isFalse);
+  });
 }

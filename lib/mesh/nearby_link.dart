@@ -39,6 +39,18 @@ class NearbyLink extends MeshLink {
   final Set<String> _connected = {};
   final Set<String> _outgoing = {};
 
+  /// إعادة البحث بعد ما وصلة تقع: البحث من جديد بيبلّغ تاني بالأجهزة اللي لسه موجودة فعلاً، فنعرف مين نطلبه
+  /// من غير ما نجرب طلب ممكن يعلّق البلوتوث دقيقة لو الجهاز مشي.
+  DateTime _lastRefresh = DateTime.fromMillisecondsSinceEpoch(0);
+  int _refreshes = 0;
+  bool _refreshing = false;
+  static const _refreshAfter = Duration(seconds: 5);
+  static const _refreshEvery = Duration(seconds: 15);
+  static const _maxRefreshes = 8;
+
+  /// محاولة طولت أكتر من كده وفشلت = غالباً الجهاز مش موجود.
+  static const _hungDial = Duration(seconds: 15);
+
   /// إطارات وصلت قبل ما النظام يبلّغنا إن الوصلة اتفتحت (بتتسلّم أول ما تتفتح).
   final Map<String, List<String>> _early = {};
   Timer? _timer;
@@ -91,13 +103,7 @@ class NearbyLink extends MeshLink {
         onDisconnected: _onDisconnected,
         serviceId: AppConfig.nearbyServiceId,
       );
-      await _nearby.startDiscovery(
-        myId,
-        _strategy,
-        onEndpointFound: _onFound,
-        onEndpointLost: _onLost,
-        serviceId: AppConfig.nearbyServiceId,
-      );
+      await _startDiscovery();
     } catch (e) {
       final s = e.toString();
       if (!s.contains('8001') && !s.contains('8002')) {
@@ -114,6 +120,39 @@ class NearbyLink extends MeshLink {
     setPhase(LinkPhase.running);
   }
 
+  Future<bool> _startDiscovery() => _nearby.startDiscovery(
+        myId,
+        _strategy,
+        onEndpointFound: _onFound,
+        onEndpointLost: _onLost,
+        serviceId: AppConfig.nearbyServiceId,
+      );
+
+  /// بعد وقعة: نعيد البحث (أول مرة بعد [_refreshAfter]، وبعدها كل [_refreshEvery]، بحد أقصى [_maxRefreshes]).
+  Future<void> _maybeRefresh(DateTime now) async {
+    if (_refreshing || _dialing != null || _refreshes >= _maxRefreshes) return;
+    if (!_turns.anySuspect(now, atLeast: _refreshAfter)) return;
+    if (now.difference(_lastRefresh) < _refreshEvery) return;
+    _refreshing = true;
+    _refreshes++;
+    _lastRefresh = now;
+    Diag.log('bt', 'refresh n=$_refreshes');
+    try {
+      await _nearby.stopDiscovery();
+      if (_running) await _startDiscovery();
+    } catch (e) {
+      Diag.log('bt', 'refresh-failed ${_code(e)}');
+    } finally {
+      _refreshing = false;
+    }
+  }
+
+  void _suspect(String endpointId) {
+    if (!_found.containsKey(endpointId)) return;
+    _turns.dropped(endpointId, DateTime.now());
+    _refreshes = 0;
+  }
+
   @override
   Future<void> retry() async {
     await stop();
@@ -125,9 +164,14 @@ class NearbyLink extends MeshLink {
     if (serviceId.isNotEmpty && serviceId != AppConfig.nearbyServiceId) return;
     if (nodeId == myId || !RegExp(r'^[0-9a-f]{16}$').hasMatch(nodeId)) return;
     if (!_found.containsKey(endpointId) && _found.length >= _maxFound) return;
-    if (!_found.containsKey(endpointId)) Diag.log('bt', 'found ep=$endpointId node=${Diag.short(nodeId)}');
+    final now = DateTime.now();
+    if (!_found.containsKey(endpointId)) {
+      Diag.log('bt', 'found ep=$endpointId node=${Diag.short(nodeId)}');
+    } else if (_turns.suspect(endpointId, now)) {
+      Diag.log('bt', 'refound ep=$endpointId');
+    }
     _found[endpointId] = nodeId;
-    _turns.seen(endpointId, DateTime.now());
+    _turns.seen(endpointId, now);
     _forgetStale(nodeId, endpointId);
     _maybeRequest(endpointId);
   }
@@ -157,6 +201,7 @@ class NearbyLink extends MeshLink {
     for (final id in _found.keys.toList()) {
       _maybeRequest(id);
     }
+    unawaited(_maybeRefresh(DateTime.now()));
   }
 
   void _maybeRequest(String endpointId) {
@@ -165,7 +210,7 @@ class NearbyLink extends MeshLink {
     if (_connected.contains(endpointId) || _pending.contains(endpointId) || isLinked(node)) return;
     if (_connected.length + _pending.length >= _maxLinks) return;
     final now = DateTime.now();
-    if (_dialing != null && now.difference(_dialingSince) < _dialTimeout) return;
+    if (_refreshing || (_dialing != null && now.difference(_dialingSince) < _dialTimeout)) return;
     // صاحب المعرّف الأصغر بيبدأ؛ التاني بيجرب بعد شوية لو مفيش حاجة حصلت
     if (!_turns.tryNow(endpointId, iAmSmaller: myId.compareTo(node) < 0, now: now)) return;
     _dialing = endpointId;
@@ -185,6 +230,7 @@ class NearbyLink extends MeshLink {
       Diag.log('bt', 'dial-failed ep=$endpointId ${_code(e)}');
       _dialDone(endpointId);
       _turns.failed(endpointId, DateTime.now());
+      if (DateTime.now().difference(now) > _hungDial) _suspect(endpointId);
       _pending.remove(endpointId);
       _outgoing.remove(endpointId);
       return false;
@@ -225,6 +271,7 @@ class NearbyLink extends MeshLink {
 
   void _onResult(String endpointId, Status result) {
     Diag.log('bt', 'result ep=$endpointId ${result.name} links=${_connected.length}');
+    final hung = _dialing == endpointId && DateTime.now().difference(_dialingSince) > _hungDial;
     _dialDone(endpointId);
     _pending.remove(endpointId);
     if (result == Status.CONNECTED && _running) {
@@ -238,19 +285,23 @@ class NearbyLink extends MeshLink {
       }
     } else {
       if (_outgoing.contains(endpointId)) _turns.failed(endpointId, DateTime.now());
+      if (hung) _suspect(endpointId);
       _outgoing.remove(endpointId);
       _early.remove(endpointId);
     }
   }
 
   void _onDisconnected(String endpointId) {
-    if (_connected.contains(endpointId)) Diag.log('bt', 'disconnected ep=$endpointId');
+    final wasUp = _connected.contains(endpointId);
+    if (wasUp) Diag.log('bt', 'disconnected ep=$endpointId');
     _dialDone(endpointId);
     _pending.remove(endpointId);
     _outgoing.remove(endpointId);
     _early.remove(endpointId);
     // الوصلة وقعت: الأصغر يرجع يطلب على طول، والأكبر يستنى دوره من الأول
     _turns.reset(endpointId, DateTime.now());
+    // ويمكن يكون مشي: منطلبوش لحد ما البحث يلاقيه تاني
+    if (wasUp) _suspect(endpointId);
     if (_connected.remove(endpointId)) onDown?.call(endpointId);
   }
 
@@ -287,6 +338,7 @@ class NearbyLink extends MeshLink {
     _found.clear();
     _turns.clear();
     _dialing = null;
+    _refreshes = 0;
     _pending.clear();
     _outgoing.clear();
     _early.clear();

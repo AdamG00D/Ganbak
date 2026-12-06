@@ -415,3 +415,14 @@ a phone's large-font setting): any text that spills out of its box fails the run
   `games_ui_test.dart`; new screenshot `game-reactions` (ar/en × light/dark) checked. Security review: incoming `rx`
   was already limited to the fixed set, players only, one per person every 400 ms; the per-person cap also bounds
   what one player can put on screen. Next: owner's OK for a new profile build + phone retest.
+- 2026-12-06 — Phone retest of A–D (profile build, Tab A7 + two A35s): reconnect after Bluetooth off 20 s ✓ but 60 s;
+  3 MB direct file 2 min ✓; 6 MB group file ~4.5 min ✓ with a text sent mid-transfer arriving in < 4 s (fix C);
+  emojis ✓; Ganbak network: tablet back on the home Wi-Fi 23 s after the host turned it off, 4 s after "Leave" ✓
+  (first run of test 3); offline message carried by the tablet and opened by the third phone 15 s after it came back ✓.
+  Found: right after a link drops the smaller side dials the old endpoint; if the phone really left, that dial hangs
+  ~47 s and stalls the other links (One↔Tab cut by silence while One dialled the gone Two).
+- 2026-12-06 — Fix E: a dropped (or hung-and-failed) endpoint is "suspect" (`DialTurns.dropped`) and isn't dialled
+  until Nearby reports it found again (≤ 2 min). To learn that quickly NearbyLink restarts discovery 5 s after the
+  drop, then every 15 s (≤ 8 times): present phones are re-reported (`bt refound`), gone ones aren't, so no dial ever
+  goes to a phone that just left. Tests in `dial_turns_test.dart`. Security: a device that keeps connecting and
+  dropping can make us restart discovery at most every 15 s — noted in SECURITY (en/ar).
