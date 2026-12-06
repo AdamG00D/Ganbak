@@ -15,7 +15,7 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * "شبكة وصل": الموبايل بيفتح شبكة واي فاي لوحده (Local-Only Hotspot — من غير إنترنت)، والتانيين بيدخلوها
+ * "شبكة جنبك": الموبايل بيفتح شبكة واي فاي لوحده (Local-Only Hotspot — من غير إنترنت)، والتانيين بيدخلوها
  * من جوه التطبيق (WifiNetworkSpecifier — أندرويد 10+، بضغطة موافقة واحدة من النظام).
  *
  * القناة wasl/net:
@@ -183,8 +183,13 @@ object WaslNet {
             }
 
             override fun onLost(network: Network) {
-                connectivity.bindProcessToNetwork(null)
-                event("netLost")
+                // الشبكة وقعت (صاحبها قفلها أو بعدنا): نرجّع الطلب للنظام بنفسنا. لو فضل متسجّل، الواي فاي
+                // بيفضل مربوط بطلبنا وميرجعش للشبكة العادية
+                main.post {
+                    if (joinCallback !== this) return@post // طلب قديم: شبكة أحدث دخلناها مش هي اللي وقعت
+                    release()
+                    event("netLost")
+                }
             }
         }
         joinCallback = cb
@@ -195,6 +200,11 @@ object WaslNet {
     private fun leave() {
         pendingJoin?.invoke(false)
         pendingJoin = null
+        release()
+    }
+
+    /** يفك ربط التطبيق بالشبكة ويلغي طلبها من النظام. */
+    private fun release() {
         val cb = joinCallback ?: return
         joinCallback = null
         connectivity.bindProcessToNetwork(null)

@@ -170,8 +170,10 @@ class WaslNetwork extends ChangeNotifier {
     }
   }
 
+  /// بنكلّم النظام دايمًا حتى لو احنا شايفين إننا مش داخلين: لو الشبكة وقعت قبلها، طلبها ممكن يكون لسه متسجّل
+  /// هناك (ولو مفيش حاجة، النظام مبيعملش حاجة).
   Future<void> leave() async {
-    if (joined == null && state != NetState.joining) return;
+    if (state == NetState.hosting) return;
     try {
       await _native.invokeMethod<void>('leave');
     } catch (_) {}

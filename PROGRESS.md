@@ -338,3 +338,7 @@ a phone's large-font setting): any text that spills out of its box fails the run
   so after any drop both phones dialled each other at the same moment every 8 s, forever. Now `mesh/dial_turns.dart`
   resets it on disconnect and when the other side starts dialling; the larger id waits 12 s + random 0–6 s.
   Tests: `test/dial_turns_test.dart`. Still to confirm on the phones.
+- 2026-12-06 — Fix 3/10: Wi-Fi comes back after the Ganbak network closes. When the joined network was lost, Dart
+  cleared its state first, so `leave()` returned early and the system request stayed registered (Wi-Fi stuck on it).
+  Now Kotlin `onLost` releases the request itself (and ignores a stale request), and `leave()` always calls native
+  unless we're hosting. Tests in `net_test.dart`. Retest on the tablet (Samsung may keep Wi-Fi off on its own).

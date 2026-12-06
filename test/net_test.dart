@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ganbak/core/crypto/kdf.dart';
 import 'package:ganbak/core/profile/profile.dart';
@@ -9,7 +9,7 @@ import 'package:ganbak/mesh/mesh_router.dart';
 
 import 'support.dart';
 
-/// "شبكة وصل": عرض الشبكة بيوصل مع "أنا موجود"، واللي بيظهر للمستخدم هو اللي جنبه بس.
+/// "شبكة جنبك": عرض الشبكة بيوصل مع "أنا موجود"، واللي بيظهر للمستخدم هو اللي جنبه بس.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -175,6 +175,53 @@ void main() {
       expect(s('11', offer: true), isFalse, reason: 'فيه شبكة مفتوحة');
       expect(s('11', st: NetState.joined), isFalse);
       expect(s('11', dis: true), isFalse);
+    });
+  });
+
+  // على التابلت: الشبكة وقعت، وطلبها فضل متسجّل في النظام فالواي فاي مرجعش للشبكة العادية
+  group('الخروج من الشبكة', () {
+    const channel = MethodChannel('wasl/net');
+    final calls = <String>[];
+    final net = WaslNetwork.instance;
+
+    setUp(() {
+      calls.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (c) async {
+        calls.add(c.method);
+        return switch (c.method) {
+          'join' => true,
+          'hostStart' => {'ssid': 'DIRECT-ab', 'pass': 'abcd1234', 'sec': 1},
+          'hostActive' => true,
+          _ => null,
+        };
+      });
+    });
+    tearDown(() async {
+      await net.shutdown();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+    });
+
+    test('بعد ما الشبكة تقع، الخروج لسه بيكلّم النظام', () async {
+      final offer = MeshNode('aaaaaaaaaaaaaaa1', Uint8List(32))
+        ..name = 'a'
+        ..wifi = const WifiOffer(ssid: 'net-a', pass: 'abcd1234')
+        ..hops = 1;
+      expect(await net.join(offer), isNull);
+      expect(net.state, NetState.joined);
+      net.onSystemEvent('netLost');
+      expect(net.state, NetState.idle);
+      calls.clear();
+      await net.leave();
+      expect(calls, ['leave']);
+    });
+
+    test('الخروج ميقفلش شبكة أنا فاتحها', () async {
+      expect(await net.host(), isNull);
+      expect(net.state, NetState.hosting);
+      calls.clear();
+      await net.leave();
+      expect(net.state, NetState.hosting);
+      expect(calls, isNot(contains('leave')));
     });
   });
 }
