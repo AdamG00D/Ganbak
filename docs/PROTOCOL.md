@@ -40,6 +40,13 @@ A link carries UTF-8 text frames between two neighbours.
 The node with the smaller id dials first; the other side tries after a delay. Connections are accepted
 automatically — security is end-to-end, not at the link.
 
+Bluetooth dialling is careful, because a pending `requestConnection` to a phone that is gone keeps the radio busy
+for up to a minute and stalls the other links: one outgoing request at a time (given up after 75 s); a failed dial
+waits 30 s, then 60 s, then 2 min, and after 3 failures that endpoint isn't dialled again until Nearby reports it
+found again; when a node shows up under a new endpoint (it restarted), its older endpoints are forgotten. At most 64
+endpoints are remembered. The router drops a Bluetooth link after 30 s of silence (Nearby has its own keep-alive and
+reports real disconnects); Wi-Fi links after ~10.5 s.
+
 With `DualLink`, if the same node is reachable both ways the Wi-Fi link wins (`rank`) and the Bluetooth one is
 dropped.
 
@@ -78,9 +85,9 @@ Rules:
   verifies, and `t` is not older than the last presence accepted from that node (`t` only grows on the sender, even if
   its clock goes back). The sender re-signs only when the content changes or every 5 minutes; receivers skip the
   signature check for a `d` they already verified. An `sos` is ignored when `t` is more than 30 minutes old (no
-  replaying an SOS after it stopped). Sent every 3 s; a node silent for 11 s is gone. Any frame on a direct
-  neighbour's link also counts as "still here", for up to 2 min after its last signed presence (a big Bluetooth
-  transfer can hold its presence back in the link's queue).
+  replaying an SOS after it stopped). Sent every 3 s; a node silent for 11 s is gone. A direct neighbour
+  stays while its link is up (and any frame on it counts as "still here"), for up to 2 min after its last signed
+  presence (a big Bluetooth transfer can hold its presence back in the link's queue).
 - **Ganbak network** (`w`, only while the node hosts one): `{s: SSID (≤ 32), p: passphrase (8–63, empty if open),
   x: security 0 open • 1 WPA2 • 2 WPA3 • 3 WPA3/WPA2}`. The node runs an Android Local-Only Hotspot (no internet);
   direct neighbours (hops = 1) are offered to join it, which moves their link to Wi-Fi (see §2). Invalid values

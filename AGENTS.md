@@ -76,8 +76,10 @@ lib/
   mesh/
     mesh_link.dart          MeshLink: neighbour links carrying string frames
     lan_link.dart           Wi-Fi: UDP beacons + one TCP connection per neighbour (smaller id dials)
-    nearby_link.dart        Bluetooth: Nearby P2P_CLUSTER, auto-accept, ≤ 5 links
-    dial_turns.dart         who dials whom when (smaller id first; resets after a drop so both don't dial at once)
+    nearby_link.dart        Bluetooth: Nearby P2P_CLUSTER, auto-accept, ≤ 5 links, one dial at a time, forgets a
+                            node's old endpoints, link cut after 30 s of silence (`silenceLimit`)
+    dial_turns.dart         who dials whom when (smaller id first; resets after a drop so both don't dial at once;
+                            failed dials back off 30 s / 60 s / 2 min, parked after 3 until found again)
     dual_link.dart          both at once (link ids `w:` / `b:`); Wi-Fi outranks Bluetooth for the same peer
     mesh_router.dart        presence, flooding with dedupe + neighbour suppression, learned unicast routes,
                             link-level fragmentation of oversized frames; GroupMode / GroupAd / MeshNode

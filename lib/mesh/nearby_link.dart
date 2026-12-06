@@ -26,6 +26,9 @@ class NearbyLink extends MeshLink {
 
   /// endpointId ← معرّف الجهاز (الاسم المُعلن).
   final Map<String, String> _found = {};
+
+  /// أقصى عدد عناوين بنفتكرها (جهاز بيعلن أسامي كتير ميكبّرش الجدول).
+  static const _maxFound = 64;
   final DialTurns _turns = DialTurns();
 
   /// طلب الاتصال اللي لسه مستني (واحد بس في المرة: الطلب بيشغل البلوتوث لحد دقيقة والوصلات التانية بتقف معاه).
@@ -121,6 +124,7 @@ class NearbyLink extends MeshLink {
   void _onFound(String endpointId, String nodeId, String serviceId) {
     if (serviceId.isNotEmpty && serviceId != AppConfig.nearbyServiceId) return;
     if (nodeId == myId || !RegExp(r'^[0-9a-f]{16}$').hasMatch(nodeId)) return;
+    if (!_found.containsKey(endpointId) && _found.length >= _maxFound) return;
     if (!_found.containsKey(endpointId)) Diag.log('bt', 'found ep=$endpointId node=${Diag.short(nodeId)}');
     _found[endpointId] = nodeId;
     _turns.seen(endpointId, DateTime.now());

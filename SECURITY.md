@@ -50,11 +50,15 @@ These are known and documented so nobody relies on something that isn't there:
 8. **An unlocked or compromised phone.** If someone has your phone unlocked, or it runs malware with high privileges,
    no app can protect you.
 9. **Flooding (DoS).** A nearby device can flood the mesh or drop links. Sizes and counts are bounded, but there is
-   no complete protection. Related: a direct neighbour stays listed while its link carries traffic, for up to 2
+   no complete protection. Related: a direct neighbour stays listed while its link is up, for up to 2
    minutes after its last signed presence (so a big Bluetooth transfer doesn't make it vanish), so a device that
    claims someone's id on its own link can keep them looking "nearby" that long — it still can't read or send as them.
    A forged hello can interrupt a private chat's connection attempt (the handshake then fails on the keys); at most 4
    new sessions per person are accepted every 10 s.
+   The id a phone advertises on Bluetooth isn't proven until its signed presence arrives, so a device advertising
+   someone else's id can make your phone skip dialling their real Bluetooth address for a while (they still connect
+   by dialling you), and a device that never answers a connection request holds your phone's single Bluetooth dial
+   for up to 75 s each time (failed dials back off and stop after 3).
 10. **No external audit yet.** The code is open so anyone can review it.
 
 ## Games

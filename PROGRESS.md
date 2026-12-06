@@ -390,6 +390,9 @@ a phone's large-font setting): any text that spills out of its box fails the run
   connection request in flight at a time, forgets older endpoints of the same node (after a restart), and backs off
   after failures (30 s / 60 s / 2 min, then stops until Nearby finds it again — `DialTurns.failed/parked`). Bluetooth
   links are cut after 30 s of silence (`MeshLink.silenceLimit`) instead of 10.5 s, and a direct neighbour stays listed
-  while its link is up (signed presence < 2 min). Tests in `dial_turns_test.dart` + `mesh_test.dart`. Still to do for
-  B: AGENTS / PROTOCOL wording + security note. Next: fix C (Bluetooth group-file pacing), fix D (game emojis), then
-  a new profile build + phone retest (owner's OK).
+  while its link is up (signed presence < 2 min). Tests in `dial_turns_test.dart` + `mesh_test.dart`. Next: fix C
+  (Bluetooth group-file pacing), fix D (game emojis), then a new profile build + phone retest (owner's OK).
+- 2026-12-06 — Fix B, docs + security review: PROTOCOL §2 / AGENTS describe the Bluetooth dial rules and the 30 s
+  silence limit. Review: the advertised Bluetooth id isn't proven, so a device claiming someone's id can make us forget
+  their real endpoint (they still dial us) and a device that never answers holds our single dial ≤ 75 s per try
+  (backoff, parked after 3) — noted in SECURITY (en/ar) §9. Hardening: NearbyLink remembers at most 64 endpoints.
