@@ -374,3 +374,10 @@ a phone's large-font setting): any text that spills out of its box fails the run
   disconnect (with Nearby codes), mesh node up / expired / vouch / link silent, channel close reason, file send
   (window, slow) / resume / done, Ganbak network join / lost / leave, offline messages queued / carried / opened /
   refused / delivered. Events, numbers and short ids only; `test/diag_test.dart` scans every call for content.
+- 2026-12-06 — **Phone retest** (profile build, Tab A7 + Galaxy A35 + Galaxy A16): fix 2 works (links come back by
+  themselves, ~75 s), fix 4 works (3 MB direct and 6 MB group over Bluetooth without anyone "disconnecting"), saving
+  by default works. Found: (A) an endless private-chat handshake storm after a long backlog (PeerLink keeps only the
+  latest session id), (B) dialling a vanished phone stalls the other Bluetooth links until our link timeout cuts them,
+  (C) group files on Bluetooth paced ~10× faster than the link. Offline message: carried, but delivery blocked by (B).
+  Wi-Fi-after-Ganbak-network test postponed. Fix plan goes to the owner first. Owner also asked: game emoji
+  reactions vanish too fast.
