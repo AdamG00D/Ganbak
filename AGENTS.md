@@ -61,6 +61,7 @@ lib/
                             tr, L10n.resolve / pick)
   core/
     config.dart             ports, service id, version, repo URL
+    diag.dart               Diag.log: test-build-only event log (no content)
     nav.dart                rootNavigatorKey
     crypto/                 kdf.dart (Argon2id/HKDF/SHA-256), box.dart (AES-GCM box, native for big payloads, pairKey),
                             sign.dart (Ed25519)
@@ -141,7 +142,8 @@ android/app/src/main/kotlin/com/adam/ganbak/
   Bottom-sheet menus: `showActionSheet` (scrolls when the options don't fit — never a bare `Column` in
   `showModalBottomSheet`).
 - Closing the keyboard: **always `hideKeyboard()`**, never `FocusScope.of(context).unfocus()`.
-- Never log message contents.
+- Never log message contents. Diagnostics go through `Diag.log` (`lib/core/diag.dart`: debug / profile builds only,
+  `adb logcat -s flutter | grep GANBAK`) — events, numbers and short ids only; `test/diag_test.dart` scans for content.
 - Notifications show sender + text **only when the app lock is off**; with the lock on use the generic
   `SystemBridge.notify`. The phone's lock screen always gets the generic public version. Muted chats don't notify,
   except when the user is mentioned.

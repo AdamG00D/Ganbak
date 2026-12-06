@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:nearby_connections/nearby_connections.dart';
 
 import '../core/config.dart';
+import '../core/diag.dart';
 import '../features/chat/core/chat_errors.dart';
 import 'dial_turns.dart';
 import 'mesh_link.dart';
@@ -107,16 +108,19 @@ class NearbyLink extends MeshLink {
     await start();
   }
 
-  void _onFound(String endpointId, String name, String serviceId) {
+  /// الاسم المُعلن على البلوتوث هو معرّف الجهاز (مش اسم صاحبه).
+  void _onFound(String endpointId, String nodeId, String serviceId) {
     if (serviceId.isNotEmpty && serviceId != AppConfig.nearbyServiceId) return;
-    if (name == myId || !RegExp(r'^[0-9a-f]{16}$').hasMatch(name)) return;
-    _found[endpointId] = name;
+    if (nodeId == myId || !RegExp(r'^[0-9a-f]{16}$').hasMatch(nodeId)) return;
+    if (!_found.containsKey(endpointId)) Diag.log('bt', 'found ep=$endpointId node=${Diag.short(nodeId)}');
+    _found[endpointId] = nodeId;
     _turns.seen(endpointId, DateTime.now());
     _maybeRequest(endpointId);
   }
 
   void _onLost(String? endpointId) {
     if (endpointId == null) return;
+    Diag.log('bt', 'lost ep=$endpointId');
     _found.remove(endpointId);
     _turns.forget(endpointId);
   }
@@ -136,6 +140,7 @@ class NearbyLink extends MeshLink {
     if (!_turns.tryNow(endpointId, iAmSmaller: myId.compareTo(node) < 0, now: DateTime.now())) return;
     _pending.add(endpointId);
     _outgoing.add(endpointId);
+    Diag.log('bt', 'dial ep=$endpointId smaller=${myId.compareTo(node) < 0}');
     _nearby
         .requestConnection(
           myId,
@@ -144,7 +149,8 @@ class NearbyLink extends MeshLink {
           onConnectionResult: _onResult,
           onDisconnected: _onDisconnected,
         )
-        .catchError((Object _) {
+        .catchError((Object e) {
+      Diag.log('bt', 'dial-failed ep=$endpointId ${_code(e)}');
       _pending.remove(endpointId);
       _outgoing.remove(endpointId);
       return false;
@@ -153,6 +159,7 @@ class NearbyLink extends MeshLink {
 
   void _onInitiated(String endpointId, ConnectionInfo info) {
     if (!_running) return;
+    Diag.log('bt', 'initiated ep=$endpointId incoming=${info.isIncomingConnection}');
     if (info.isIncomingConnection) {
       if (_connected.length >= _maxLinks + 1) {
         _nearby.rejectConnection(endpointId).catchError((Object _) => false);
@@ -183,6 +190,7 @@ class NearbyLink extends MeshLink {
   }
 
   void _onResult(String endpointId, Status result) {
+    Diag.log('bt', 'result ep=$endpointId ${result.name} links=${_connected.length}');
     _pending.remove(endpointId);
     if (result == Status.CONNECTED && _running) {
       _connected.add(endpointId);
@@ -197,6 +205,7 @@ class NearbyLink extends MeshLink {
   }
 
   void _onDisconnected(String endpointId) {
+    if (_connected.contains(endpointId)) Diag.log('bt', 'disconnected ep=$endpointId');
     _pending.remove(endpointId);
     _outgoing.remove(endpointId);
     _early.remove(endpointId);
@@ -242,6 +251,9 @@ class NearbyLink extends MeshLink {
     _early.clear();
     setPhase(LinkPhase.idle);
   }
+
+  /// رقم الخطأ من Nearby (من غير باقي الرسالة).
+  static String _code(Object e) => RegExp(r'\d{4,5}').firstMatch(e.toString())?.group(0) ?? e.runtimeType.toString();
 
   @override
   void dispose() {

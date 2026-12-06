@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/crypto/box.dart';
 import '../../../core/crypto/kdf.dart';
+import '../../../core/diag.dart';
 import '../../../l10n/l10n.dart';
 import 'frame_transport.dart';
 
@@ -474,6 +475,7 @@ class SecureChannel {
   Future<void> _close(String reason) async {
     if (_closed) return;
     _closed = true;
+    Diag.log('chan', 'closed $reason ready=$_confirmed');
     _timeout?.cancel();
     _heartbeat?.cancel();
     await _sub?.cancel();

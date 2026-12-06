@@ -7,6 +7,7 @@ import 'package:cryptography/cryptography.dart';
 import '../../core/crypto/box.dart';
 import '../../core/crypto/kdf.dart';
 import '../../core/crypto/sign.dart';
+import '../../core/diag.dart';
 import '../../core/profile/profile.dart';
 import '../../mesh/mesh_router.dart';
 
@@ -327,6 +328,7 @@ class MailService {
     final list = outbox.putIfAbsent(to, () => []);
     if (list.length >= maxPerPeer) list.removeAt(0);
     list.add(env);
+    Diag.log('mail', 'queued ${Diag.short(env.id)} to=${Diag.short(to)}');
     flush();
     return env.id;
   }
@@ -404,7 +406,11 @@ class MailService {
       if (mail != null) {
         _seen[env.id] = DateTime.now();
         if (_seen.length > maxSeen) _seen.remove(_seen.keys.first);
-        if ((isBlocked?.call(mail.from) ?? false) || !(accept?.call(mail.from) ?? true)) return;
+        if ((isBlocked?.call(mail.from) ?? false) || !(accept?.call(mail.from) ?? true)) {
+          Diag.log('mail', 'refused ${Diag.short(env.id)} from=${Diag.short(mail.from)} via=${Diag.short(src)}');
+          return;
+        }
+        Diag.log('mail', 'opened ${Diag.short(env.id)} from=${Diag.short(mail.from)} via=${Diag.short(src)}');
         onMail(mail);
         final sealed = await MailCrypto.receipt(me, myId, mail.senderKey, mail.from, env.id);
         _pendingReceipts[env.id] = (mail.from, sealed);
@@ -417,7 +423,10 @@ class MailService {
     }
     // مش ليّا: بشيله بس لو من جار مباشر ولسه مسافرش كتير
     if (router.nodes[src]?.hops != 1 || env.hops > Envelope.maxHops) return;
-    if (carry.add(env, src)) flush();
+    if (carry.add(env, src)) {
+      Diag.log('mail', 'carry ${Diag.short(env.id)} from=${Diag.short(src)} hops=${env.hops} box=${carry.items.length}');
+      flush();
+    }
   }
 
   Future<void> _onReceipt(String src, Map<String, dynamic> m) async {
@@ -439,6 +448,7 @@ class MailService {
     list.removeAt(i);
     if (list.isEmpty) outbox.remove(src);
     _handedTo.remove(mid);
+    Diag.log('mail', 'delivered ${Diag.short(mid)} to=${Diag.short(src)}');
     onDelivered(src, mid);
     _send(src, {'t': 'mbd', 'm': mid, 'ok': true});
   }

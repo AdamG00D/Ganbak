@@ -10,6 +10,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../core/crypto/box.dart';
 import '../../core/crypto/sign.dart';
 import '../../core/crypto/kdf.dart';
+import '../../core/diag.dart';
 import '../../core/nav.dart';
 import '../../core/platform/system_bridge.dart';
 import '../../core/profile/names.dart';
@@ -748,6 +749,7 @@ class ChatHub extends ChangeNotifier with WidgetsBindingObserver {
     }
     final chat = _directs[n.id];
     if (chat != null) {
+      Diag.log('hub', 'node-down ${Diag.short(n.id)} detach state=${chat.session.state.name}');
       chat._redial?.cancel();
       chat.session.detach(sayBye: false);
     }

@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/crypto/kdf.dart';
+import '../../../core/diag.dart';
 import '../../../l10n/l10n.dart';
 import 'frame_transport.dart';
 import 'secure_channel.dart';
@@ -838,7 +839,9 @@ class ChatSession extends ChangeNotifier {
 
     final chunk = chunkSizeFor(channel.transport.maxFrame);
     // حوالي 4 ميجا في الطريق بالكتير — وعلى البلوتوث أقل بكتير، عشان "أنا موجود" متستناش ورا الملف في الطابور
-    final window = windowFor(chunk, slow: slowRoute?.call() ?? false);
+    final slow = slowRoute?.call() ?? false;
+    final window = windowFor(chunk, slow: slow);
+    Diag.log('file', 'send ${Diag.tail(msg.id)} size=${media.size} chunk=$chunk window=$window slow=$slow');
     final o = _OutgoingFile(msg, file, _safeExt(cleanName ?? file.path, kind), chunk, window);
     _outgoing[msg.id] = o;
     unawaited(_runOutgoing(o));
@@ -1022,6 +1025,9 @@ class ChatSession extends ChangeNotifier {
 
   void _resumeTransfers() {
     _transferTimeout?.cancel();
+    if (_outgoing.isNotEmpty || _incomingFiles.isNotEmpty) {
+      Diag.log('file', 'resume out=${_outgoing.length} in=${_incomingFiles.length}');
+    }
     for (final o in _outgoing.values) {
       o.wake();
     }
@@ -1207,6 +1213,7 @@ class ChatSession extends ChangeNotifier {
         final sha = Kdf.hex((await f.hash.hash()).bytes);
         if (sha != '${d['sha']}') {
           // الملف وصل بس مختلف عن الأصلي — منعرضوش
+          Diag.log('file', 'recv ${Diag.tail(id)} corrupt');
           media.failed = true;
           media.failReason = tr.arrivedCorrupt;
           await _deleteQuietly(f.file);
@@ -1214,6 +1221,7 @@ class ChatSession extends ChangeNotifier {
         } else {
           media.path = await _fixVideoExtension(f.file, media.kind);
           media.progress = 1;
+          Diag.log('file', 'recv ${Diag.tail(id)} done size=${media.size}');
           _completedIncoming.add(id);
           await _ackFile(id, f.total);
           _channel?.sendAck(id).catchError((_) {});

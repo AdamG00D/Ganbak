@@ -369,3 +369,8 @@ a phone's large-font setting): any text that spills out of its box fails the run
   `MeshRouter.slowRouteTo`, `ChatSession.windowFor`). Group files (paced, no acks) unchanged — watch them in the
   retest. Accepted limit noted in SECURITY (en/ar). Tests in `mesh_test.dart`. All 10 fixes done; next: debug build
   + phone retest when the owner says.
+- 2026-12-06 — Diagnostics for the phone retest: `Diag.log` (`lib/core/diag.dart`) writes `GANBAK …` lines to logcat
+  in debug / profile builds only (release and `flutter test` stay silent): Bluetooth found / dial / result /
+  disconnect (with Nearby codes), mesh node up / expired / vouch / link silent, channel close reason, file send
+  (window, slow) / resume / done, Ganbak network join / lost / leave, offline messages queued / carried / opened /
+  refused / delivered. Events, numbers and short ids only; `test/diag_test.dart` scans every call for content.

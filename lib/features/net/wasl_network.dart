@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../core/diag.dart';
 import '../../core/platform/system_bridge.dart';
 import '../../l10n/l10n.dart';
 import '../../mesh/mesh_router.dart';
@@ -78,6 +79,7 @@ class WaslNetwork extends ChangeNotifier {
         _reset();
         return tr.netErrFailed;
       }
+      Diag.log('net', 'hosting sec=${offer.security}');
       hosted = offer;
       state = NetState.hosting;
       notifyListeners();
@@ -152,6 +154,7 @@ class WaslNetwork extends ChangeNotifier {
         'pass': offer.pass,
         'sec': offer.security,
       });
+      Diag.log('net', 'join ok=$ok');
       if (ok != true) {
         _reset();
         return tr.netErrJoin;
@@ -174,6 +177,7 @@ class WaslNetwork extends ChangeNotifier {
   /// هناك (ولو مفيش حاجة، النظام مبيعملش حاجة).
   Future<void> leave() async {
     if (state == NetState.hosting) return;
+    Diag.log('net', 'leave state=${state.name}');
     try {
       await _native.invokeMethod<void>('leave');
     } catch (_) {}
@@ -189,6 +193,7 @@ class WaslNetwork extends ChangeNotifier {
 
   /// حدث من النظام.
   void onSystemEvent(String event) {
+    if (event == 'netLost' || event == 'hostLost') Diag.log('net', '$event state=${state.name}');
     if (event == 'netLost' && joined != null) {
       _reset();
       onNotice?.call(tr.netLost);

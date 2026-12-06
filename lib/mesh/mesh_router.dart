@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/crypto/kdf.dart';
 import '../core/crypto/sign.dart';
+import '../core/diag.dart';
 import '../core/profile/profile.dart';
 import '../l10n/l10n.dart';
 import '../widgets/cartoon_avatar.dart';
@@ -191,6 +192,7 @@ class MeshNode {
 
   /// إمتى آخر "أنا موجود" موقّع وصل منه.
   DateTime _presenceAt = DateTime.now();
+  DateTime _vouchLogged = DateTime.fromMillisecondsSinceEpoch(0);
 }
 
 class _Assembly {
@@ -478,6 +480,7 @@ class MeshRouter extends ChangeNotifier {
   }
 
   void _onLinkDown(String linkId) {
+    Diag.log('mesh', 'link-down $linkId node=${Diag.short(_linkToNode[linkId])}');
     _unidentified.remove(linkId)?.cancel();
     _queues.remove(linkId);
     _lastRx.remove(linkId);
@@ -565,7 +568,15 @@ class MeshRouter extends ChangeNotifier {
     if (id == null || _nodeToLink[id] != linkId) return;
     final n = nodes[id];
     final now = DateTime.now();
-    if (n != null && n.hops == 1 && now.difference(n._presenceAt) < presenceVouch) n.lastSeen = now;
+    if (n != null && n.hops == 1 && now.difference(n._presenceAt) < presenceVouch) {
+      // لوج بس لما الوصلة هي اللي منعته يختفي (إعلانه متأخر)، ومرة كل 5 ثواني بالكتير
+      final late = now.difference(n._presenceAt);
+      if (late > nodeTtl && Diag.enabled && now.difference(n._vouchLogged) > const Duration(seconds: 5)) {
+        n._vouchLogged = now;
+        Diag.log('mesh', 'vouch ${Diag.short(id)} presence-late=${late.inSeconds}s');
+      }
+      n.lastSeen = now;
+    }
   }
 
   /// بيجمّع أجزاء إطار كبير (بتوصل بالترتيب على نفس الوصلة). يرجّع الإطار لما يكمل.
@@ -630,6 +641,7 @@ class MeshRouter extends ChangeNotifier {
         _onPresence(src, body, hops: maxHops - ttl + 1, raw: ttl > 1 ? forwarded() : null);
         if (ttl > 1) _broadcast(forwarded(), linkId);
       case 'X':
+        Diag.log('mesh', 'node-left ${Diag.short(src)}');
         _removeNode(src);
         if (ttl > 1) _broadcast(forwarded(), linkId);
       case 'G':
@@ -772,7 +784,10 @@ class MeshRouter extends ChangeNotifier {
           if (n is String && isId(n)) n,
       };
     }
-    if (isNew) onNodeUp?.call(node);
+    if (isNew) {
+      Diag.log('mesh', 'node-up ${Diag.short(src)} hops=$newHops');
+      onNodeUp?.call(node);
+    }
     if (changed) notifyListeners();
   }
 
@@ -799,10 +814,16 @@ class MeshRouter extends ChangeNotifier {
     // وصلة ميتة (الجهاز اختفى من غير ما يقفل الاتصال): نقفلها عشان يقدر يرجع بوصلة جديدة
     for (final linkId in _linkToNode.keys.toList()) {
       final last = _lastRx[linkId];
-      if (last != null && now.difference(last) > linkTtl) link.drop(linkId);
+      if (last != null && now.difference(last) > linkTtl) {
+        Diag.log('mesh', 'link-silent $linkId ${now.difference(last).inMilliseconds}ms');
+        link.drop(linkId);
+      }
     }
     for (final n in nodes.values.toList()) {
-      if (now.difference(n.lastSeen) > nodeTtl) _removeNode(n.id);
+      if (now.difference(n.lastSeen) > nodeTtl) {
+        Diag.log('mesh', 'node-expired ${Diag.short(n.id)} presence=${now.difference(n._presenceAt).inSeconds}s');
+        _removeNode(n.id);
+      }
     }
   }
 
