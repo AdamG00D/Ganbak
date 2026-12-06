@@ -334,3 +334,7 @@ a phone's large-font setting): any text that spills out of its box fails the run
 
 - 2026-12-06 — Fix 1/10: the hidden role card (Who's the spy / Mafia) is one neutral colour for everyone; the role
   colour (red for spy / mafia) shows only after tapping. Widget test: hidden colour is the same for every role.
+- 2026-12-06 — Fix 2/10: Bluetooth reconnects after a drop. The "who dials first" timer wasn't reset on disconnect,
+  so after any drop both phones dialled each other at the same moment every 8 s, forever. Now `mesh/dial_turns.dart`
+  resets it on disconnect and when the other side starts dialling; the larger id waits 12 s + random 0–6 s.
+  Tests: `test/dial_turns_test.dart`. Still to confirm on the phones.

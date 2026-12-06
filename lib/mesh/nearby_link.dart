@@ -6,6 +6,7 @@ import 'package:nearby_connections/nearby_connections.dart';
 
 import '../core/config.dart';
 import '../features/chat/core/chat_errors.dart';
+import 'dial_turns.dart';
 import 'mesh_link.dart';
 
 /// الربط بالبلوتوث عبر Google Nearby Connections (من غير إنترنت أو اقتران).
@@ -24,8 +25,7 @@ class NearbyLink extends MeshLink {
 
   /// endpointId ← معرّف الجهاز (الاسم المُعلن).
   final Map<String, String> _found = {};
-  final Map<String, DateTime> _firstSeen = {};
-  final Map<String, DateTime> _lastTry = {};
+  final DialTurns _turns = DialTurns();
   final Set<String> _pending = {};
   final Set<String> _connected = {};
   final Set<String> _outgoing = {};
@@ -108,14 +108,14 @@ class NearbyLink extends MeshLink {
     if (serviceId.isNotEmpty && serviceId != AppConfig.nearbyServiceId) return;
     if (name == myId || !RegExp(r'^[0-9a-f]{16}$').hasMatch(name)) return;
     _found[endpointId] = name;
-    _firstSeen.putIfAbsent(endpointId, DateTime.now);
+    _turns.seen(endpointId, DateTime.now());
     _maybeRequest(endpointId);
   }
 
   void _onLost(String? endpointId) {
     if (endpointId == null) return;
     _found.remove(endpointId);
-    _firstSeen.remove(endpointId);
+    _turns.forget(endpointId);
   }
 
   void _sweep() {
@@ -129,14 +129,8 @@ class NearbyLink extends MeshLink {
     if (!_running || node == null) return;
     if (_connected.contains(endpointId) || _pending.contains(endpointId) || isLinked(node)) return;
     if (_connected.length + _pending.length >= _maxLinks) return;
-    final now = DateTime.now();
     // صاحب المعرّف الأصغر بيبدأ؛ التاني بيجرب بعد شوية لو مفيش حاجة حصلت
-    final myTurn = myId.compareTo(node) < 0 ||
-        now.difference(_firstSeen[endpointId] ?? now) > const Duration(seconds: 12);
-    if (!myTurn) return;
-    final last = _lastTry[endpointId];
-    if (last != null && now.difference(last) < const Duration(seconds: 8)) return;
-    _lastTry[endpointId] = now;
+    if (!_turns.tryNow(endpointId, iAmSmaller: myId.compareTo(node) < 0, now: DateTime.now())) return;
     _pending.add(endpointId);
     _outgoing.add(endpointId);
     _nearby
@@ -162,6 +156,8 @@ class NearbyLink extends MeshLink {
         return;
       }
       _pending.add(endpointId);
+      // التاني بيطلبنا: لو فشل، نستنى دوره تاني بدل ما نطلب في نفس اللحظة
+      _turns.reset(endpointId, DateTime.now());
     }
     // القبول تلقائي: الأمان في التشفير من طرف لطرف فوق الشبكة، مش في الوصلة نفسها
     _nearby.acceptConnection(
@@ -201,6 +197,8 @@ class NearbyLink extends MeshLink {
     _pending.remove(endpointId);
     _outgoing.remove(endpointId);
     _early.remove(endpointId);
+    // الوصلة وقعت: الأصغر يرجع يطلب على طول، والأكبر يستنى دوره من الأول
+    _turns.reset(endpointId, DateTime.now());
     if (_connected.remove(endpointId)) onDown?.call(endpointId);
   }
 
@@ -235,8 +233,7 @@ class NearbyLink extends MeshLink {
       onDown?.call(id);
     }
     _found.clear();
-    _firstSeen.clear();
-    _lastTry.clear();
+    _turns.clear();
     _pending.clear();
     _outgoing.clear();
     _early.clear();
