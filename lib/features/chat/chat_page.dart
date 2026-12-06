@@ -910,7 +910,7 @@ class _ChatPageState extends State<ChatPage> {
                 ),
                 ChatInputBar(
                   key: _inputKey,
-                  link: ChatLink(s, supportsVideo: s.allowVideo),
+                  link: ChatLink(s, supportsVideo: s.canSendVideo),
                   enabled: canSend || queue,
                   textOnly: queue,
                   mentionCandidates: group == null

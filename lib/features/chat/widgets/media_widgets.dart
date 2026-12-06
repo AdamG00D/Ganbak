@@ -337,8 +337,8 @@ Future<void> _sendDocument(
   }
   if (picked == null) return;
   final length = await picked.length() ?? 0;
-  if (length > session.maxFileBytes) {
-    if (context.mounted) showToast(context, context.l10n.fileTooBig(formatSize(session.maxFileBytes)), error: true);
+  if (length > session.fileLimit) {
+    if (context.mounted) showToast(context, context.l10n.fileTooBig(formatSize(session.fileLimit)), error: true);
     return;
   }
   File source;

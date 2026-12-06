@@ -438,3 +438,11 @@ a phone's large-font setting): any text that spills out of its box fails the run
 - 2026-12-06 — Small fix: the "one step before we start" screen (Bluetooth off / permission missing) now re-checks
   every 2 s while it waits. Turning Bluetooth on from the notification shade doesn't pause the app on recent Android,
   so the screen used to stay stuck until "Turn on" was tapped. Checked on the phone: moves on by itself.
+- 2026-12-06 — Bridge check ("Both" tablet between a Wi-Fi-only A35 and a Bluetooth-only A35): the two far phones
+  saw each other at 2 hops, chatted end-to-end encrypted, a text arrived in < 2 s and read ticks came back. Found: the
+  Wi-Fi-only phone still showed call / video buttons for the far phone — the call rang for 45 s then said "no answer"
+  while the other phone never saw it, and a video would be dropped silently on the Bluetooth side. Fix: calls, video
+  and Wi-Fi-size files need the person to be a direct Wi-Fi neighbour (`DirectChat.directWifi`, used by `canCall`
+  and `ChatSession.directWifi` → `canSendVideo` / `fileLimit` = Bluetooth's 50 MB otherwise), whatever my own mode.
+  Test `test/route_limits_test.dart`; on the phones the buttons are gone for the far phone and a real call with the
+  direct neighbour still connects.

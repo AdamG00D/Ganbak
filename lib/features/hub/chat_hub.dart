@@ -131,15 +131,17 @@ class DirectChat extends Conversation {
   /// المكالمات (الواي فاي بس) — بتتجهز أول مرة نحتاجها.
   CallController? call;
 
-  /// وسيلة الاتصال الحالية بتدعم المكالمات؟
-  bool get canCall {
+  /// الشخص ده على نفس الواي فاي معايا مباشرة؟ المكالمات والفيديو محتاجين كده: لو بعيد بقفزات، الطريق بيعدّي على
+  /// بلوتوث عند موبايل في النص (حتى لو أنا على واي فاي بس) — المكالمة كانت بترن عندي ومبتوصلش عنده خالص.
+  bool get directWifi {
     final l = hub.link;
-    if (l == null || !l.supportsCalls) return false;
-    if (l is! DualLink) return true;
-    // المكالمة محتاجة نفس شبكة الواي فاي (مبتعدّيش على البلوتوث)
     final direct = hub.router?.linkOf(peerId);
-    return direct != null && l.isWifi(direct);
+    if (l == null || direct == null || !l.supportsVideo) return false;
+    return l is! DualLink || l.isWifi(direct);
   }
+
+  /// أقدر أكلّمه دلوقتي؟
+  bool get canCall => (hub.link?.supportsCalls ?? false) && directWifi;
 
   late final PeerLink _peer;
   int _attempts = 0;
@@ -657,6 +659,7 @@ class ChatHub extends ChangeNotifier with WidgetsBindingObserver {
     );
     s
       ..slowRoute = (() => r.slowRouteTo(peerId))
+      ..directWifi = (() => chat.directWifi)
       ..verifyPeer = (key) async {
         final bytes = base64.decode(key);
         // مفتاح التوقيع من "أنا موجود" (أو المحفوظ) — المعرّف لازم يطلع هاش المفتاحين

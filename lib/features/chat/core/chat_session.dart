@@ -398,6 +398,21 @@ class ChatSession extends ChangeNotifier {
   /// أقصى حجم للفيديو أو الملف (الواي فاي أكبر بكتير من البلوتوث).
   final int maxFileBytes;
 
+  /// المحادثة الخاصة: الشخص ده على نفس الواي فاي معايا مباشرة؟ لو لأ (بعيد بقفزات، والطريق فيه بلوتوث) الفيديو
+  /// بيتقفل والملفات بحد البلوتوث — حتى لو أنا نفسي على واي فاي. null = مفيش قيود غير [allowVideo].
+  bool Function()? directWifi;
+
+  /// حد الملفات لما الطريق مش واي فاي مباشر (زي البلوتوث).
+  static const slowFileBytes = 50 * 1024 * 1024;
+
+  bool get _slowPeer => !(directWifi?.call() ?? true);
+
+  /// أقدر أبعت فيديو للشخص ده دلوقتي؟
+  bool get canSendVideo => allowVideo && !_slowPeer;
+
+  /// أقصى حجم ملف للشخص ده دلوقتي.
+  int get fileLimit => _slowPeer ? math.min(maxFileBytes, slowFileBytes) : maxFileBytes;
+
   /// الطريق للتاني بيعدّي على بلوتوث؟ (الـ hub بيحطها) — بيصغّر الأجزاء اللي بتتبعت مرة واحدة.
   bool Function()? slowRoute;
 
@@ -756,7 +771,7 @@ class ChatSession extends ChangeNotifier {
 
   // ---------------- الصور والفيديو والملفات ----------------
 
-  int limitFor(MediaKind kind) => kind == MediaKind.image || kind == MediaKind.voice ? maxImageBytes : maxFileBytes;
+  int limitFor(MediaKind kind) => kind == MediaKind.image || kind == MediaKind.voice ? maxImageBytes : fileLimit;
 
   /// نوع الملف من محتواه نفسه (مش من اسمه): image / video / null.
   static Future<MediaKind?> sniffKind(File file) async {
@@ -804,7 +819,7 @@ class ChatSession extends ChangeNotifier {
   }) async {
     final channel = _channel;
     if (channel == null || !canSend) return tr.notConnectedNow;
-    if (kind == MediaKind.video && !allowVideo) {
+    if (kind == MediaKind.video && !canSendVideo) {
       return tr.videoWifiOnly;
     }
     final int size;
