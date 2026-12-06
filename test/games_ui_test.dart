@@ -7,6 +7,7 @@ import 'package:ganbak/core/theme/app_theme.dart';
 import 'package:ganbak/features/games/core/game_kind.dart';
 import 'package:ganbak/features/games/core/game_room.dart';
 import 'package:ganbak/features/games/engines/engines.dart';
+import 'package:ganbak/features/games/ui/game_card.dart';
 import 'package:ganbak/features/games/ui/game_help.dart';
 import 'package:ganbak/features/games/ui/game_screen.dart';
 import 'package:ganbak/l10n/l10n.dart';
@@ -159,6 +160,26 @@ void main() {
       room.close(RoomEnd.ended);
       await tester.pump();
     }
+  });
+
+  // "لعبة شغالة — ارجعلها" كان بيفضل فوق الشات بعد ما اللعبة تخلص
+  test('شريط اللعبة: بيختفي لما تخلص، إلا لو التاني طالب دور تاني', () async {
+    final l = await AppLocalizations.delegate.load(const Locale('ar'));
+    final other = others.first;
+    final room = GameRoom(id: '00112233aabf', kind: GameKind.xo, host: me, link: _Link(), autoStart: true)
+      ..players = [me, other]
+      ..phase = RoomPhase.playing;
+    room.names[other] = 'كريم';
+    room.view = {'turn': me};
+    expect(GameRunningBanner.textFor(room, l), isNotNull);
+    room.view = {'over': true};
+    expect(GameRunningBanner.textFor(room, l), isNull);
+    room.view = {'over': true, 'again': [other]};
+    expect(GameRunningBanner.textFor(room, l), l.gameRematchAsked('كريم'));
+    room.view = {'over': true, 'again': [other, me]};
+    expect(GameRunningBanner.textFor(room, l), isNull);
+    room.phase = RoomPhase.closed;
+    expect(GameRunningBanner.textFor(room, l), isNull);
   });
 
   testWidgets('النتيجة: كل رقم جنب صاحبه (بالعربي من اليمين للشمال)', (tester) async {

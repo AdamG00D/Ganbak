@@ -354,3 +354,6 @@ a phone's large-font setting): any text that spills out of its box fails the run
 - 2026-12-06 — Fix 8/10: the direct-game lobby said "Waiting for The other side to accept" — and always, because it
   looked the peer up by an empty id. It now uses the chat's title («مستنيين كريم يوافق»), with a lowercase fallback
   string `gameWaitingOther`. Test in `games_ui_test.dart`.
+- 2026-12-06 — Fix 9/10: the "Game in progress — Back to it" banner no longer stays after the game ends (the room
+  stays open only for a rematch). After the end it shows only when the other player asked for a rematch and I haven't
+  answered («كريم عايز ماتش تاني»). Test in `games_ui_test.dart`.

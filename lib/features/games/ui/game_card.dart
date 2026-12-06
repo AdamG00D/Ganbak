@@ -145,10 +145,21 @@ class _Button extends StatelessWidget {
   }
 }
 
-/// شريط فوق الشات لما يكون فيه لعبة أنا فيها شغالة.
+/// شريط فوق الشات لما يكون فيه لعبة أنا فيها شغالة. لما اللعبة تخلص بيختفي، إلا لو حد طلب دور تاني ولسه
+/// مردّتش (الغرفة بتفضل مفتوحة للدور التاني).
 class GameRunningBanner extends StatelessWidget {
   const GameRunningBanner({super.key, required this.conversation});
   final Conversation conversation;
+
+  /// الكلام اللي على الشريط، أو null لو مفيش شريط.
+  static String? textFor(GameRoom room, AppLocalizations l) {
+    if (room.phase != RoomPhase.playing) return null;
+    if (!room.over) return l.gameRunningBanner(GameLook.name(room.kind, l));
+    final again = ViewRead.strs(room.view['again']);
+    final asked = again.where((x) => x != room.myId).toList();
+    if (asked.isEmpty || again.contains(room.myId)) return null;
+    return l.gameRematchAsked(room.nameOf(asked.first));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -156,8 +167,9 @@ class GameRunningBanner extends StatelessWidget {
       listenable: conversation.games,
       builder: (context, _) {
         final room = conversation.games.current;
-        if (room == null || room.phase != RoomPhase.playing) return const SizedBox.shrink();
         final l = context.l10n;
+        final text = room == null ? null : textFor(room, l);
+        if (room == null || text == null) return const SizedBox.shrink();
         final color = GameLook.color(room.kind);
         final fg = Palette.onColor(color);
         return Padding(
@@ -176,7 +188,7 @@ class GameRunningBanner extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        l.gameRunningBanner(GameLook.name(room.kind, l)),
+                        text,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: fg, fontWeight: FontWeight.w600),
