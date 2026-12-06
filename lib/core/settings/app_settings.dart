@@ -19,8 +19,9 @@ class AppSettings extends ChangeNotifier {
   /// لغة التطبيق: 'ar' / 'en'، أو null = زي لغة الجهاز (الافتراضي).
   String? language;
 
-  /// حفظ المحادثات على الجهاز (الافتراضي: لأ).
-  bool saveChats = false;
+  /// حفظ المحادثات على الجهاز (الافتراضي: آه — من غيره الموبايل بينسى الناس لما الشبكة تقفل، والرسايل اللي
+  /// مستنية من "ناس أعرفهم" مبتتقبلش). اللي قفله بإيده بيفضل مقفول.
+  bool saveChats = true;
 
   /// "الرسالة تستنى صاحبها" من أي حد (الافتراضي: من الناس اللي اتكلمت معاهم قبل كده بس).
   bool mailFromAnyone = false;
@@ -41,7 +42,7 @@ class AppSettings extends ChangeNotifier {
     accent = AccentTheme.byId(p.getString('accent'));
     final lang = p.getString('language');
     language = const ['ar', 'en'].contains(lang) ? lang : null;
-    saveChats = p.getBool('saveChats') ?? false;
+    saveChats = p.getBool('saveChats') ?? true;
     mailFromAnyone = p.getBool('mailFromAnyone') ?? false;
     biometric = p.getBool('biometric') ?? false;
     lockAfterMinutes = p.getInt('lockAfter') ?? 1;

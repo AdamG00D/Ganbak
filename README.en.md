@@ -80,8 +80,8 @@ the phone's language, and you can switch it in Settings.
   can cheat at rock paper scissors or battleships.
 - **Ganbak guide** in the app — every way to connect explained with drawings, plus groups, games and safety.
 - **Notifications** like a regular chat app, with quick reply; per-chat mute and pin.
-- **Private by default** — chats are kept in memory only unless you choose to save them; saved chats are encrypted
-  with a key held in Android Keystore. Optional PIN / fingerprint lock. No analytics, no ads, no network calls.
+- **Private by default** — chats are saved encrypted with a key held in Android Keystore, only on your phone; turn
+  saving off and they stay in memory only, erased when the app closes. Optional PIN / fingerprint lock. No analytics, no ads, no network calls.
 
 ## Download
 

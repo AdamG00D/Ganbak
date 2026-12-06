@@ -491,13 +491,13 @@ abstract class AppLocalizations {
   /// No description provided for @howSaveTitle.
   ///
   /// In ar, this message translates to:
-  /// **'الحفظ اختياري'**
+  /// **'الحفظ وأمانه'**
   String get howSaveTitle;
 
   /// No description provided for @howSaveBody.
   ///
   /// In ar, this message translates to:
-  /// **'الافتراضي إن المحادثات مبتتحفظش وبتتمسح مع قفل التطبيق. لو فعّلت الحفظ بتتخزن مشفّرة على موبايلك بس.'**
+  /// **'المحادثات بتتحفظ مشفّرة على موبايلك بس، عشان تلاقيها تاني والرسايل اللي بتستناك توصلك. مش عاوز تحفظ؟ اقفل الحفظ من الإعدادات وهتتمسح مع قفل التطبيق.'**
   String get howSaveBody;
 
   /// No description provided for @howSafetyTitle.

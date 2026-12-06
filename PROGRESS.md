@@ -357,3 +357,7 @@ a phone's large-font setting): any text that spills out of its box fails the run
 - 2026-12-06 — Fix 9/10: the "Game in progress — Back to it" banner no longer stays after the game ends (the room
   stays open only for a rematch). After the end it shows only when the other player asked for a rematch and I haven't
   answered («كريم عايز ماتش تاني»). Test in `games_ui_test.dart`.
+- 2026-12-06 — Fix 10/10 (owner's decision): **chats are saved by default** (`AppSettings.saveChats` → true, also
+  for users who never touched the switch; whoever turned it off keeps it off). Reason: with saving off the phone
+  forgot everyone when the hub stopped, so offline messages from "known people" were refused. Updated the "how it
+  works" text, SECURITY (en/ar), READMEs, AGENTS, PROTOCOL, CONTRIBUTING (en/ar), store description, ui_test.

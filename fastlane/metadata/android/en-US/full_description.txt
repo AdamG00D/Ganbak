@@ -9,6 +9,6 @@
 <li><b>SOS</b>: ask everyone in the mesh for help.</li>
 <li>Photos, files, voice notes, calls over Wi-Fi, reactions, replies and mentions.</li>
 <li><b>Games inside chats</b>: tic-tac-toe, four in a row, battleships, dots and boxes, memory, "who's the spy?", quiz and mafia.</li>
-<li>Arabic and English, light and dark, app lock. Chats aren't saved unless you choose to.</li>
+<li>Arabic and English, light and dark, app lock. Saved chats are encrypted on your phone, and you can turn saving off.</li>
 </ul>
 <p>Open source (GPL-3.0-or-later). Bluetooth uses Google Nearby Connections.</p>

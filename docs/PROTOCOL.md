@@ -210,7 +210,7 @@ The command JSON has `op`, a strictly increasing `n` per sender (replay protecti
 
 - A random storage key encrypts every file (AES-256-GCM); the storage key is wrapped by an AES key inside Android
   Keystore.
-- A conversation is written only if `saveOverride ?? AppSettings.saveChats` (default off). Media of saved chats
+- A conversation is written only if `saveOverride ?? AppSettings.saveChats` (default on). Media of saved chats
   lives in `vault/media/<id>/`; everything else is in temp folders wiped when the hub stops.
 - Mute/pin choices for unsaved chats are dropped when the hub stops.
 

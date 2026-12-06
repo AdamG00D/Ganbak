@@ -93,8 +93,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
       expect(find.text('حفظ المحادثات على الموبايل'), findsOneWidget);
-      // الافتراضي: الحفظ مقفول والقفل مقفول
-      expect(AppSettings.instance.saveChats, isFalse);
+      // الافتراضي: الحفظ شغال (قرار 2026-12) والقفل مقفول
+      expect(AppSettings.instance.saveChats, isTrue);
       expect(AppSettings.instance.lockEnabled, isFalse);
       await tester.scrollUntilVisible(find.text('دليل جنبك'), 200, scrollable: find.byType(Scrollable).first);
       await tester.ensureVisible(find.text('دليل جنبك'));

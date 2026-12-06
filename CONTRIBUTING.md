@@ -43,7 +43,7 @@ You don't need the signing key: the project builds with the debug key without it
 
 - No internet access at all: no analytics, no crash reporting, nothing sent anywhere.
 - Message contents and keys are never logged.
-- A conversation is written to disk only if the user enabled saving.
+- A conversation is written to disk only while saving is on (the default; the user can turn it off), always encrypted.
 
 **Protocol**
 

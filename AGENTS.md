@@ -66,7 +66,7 @@ lib/
                             sign.dart (Ed25519)
     profile/profile.dart    Profile (name, color, avatar hash, static X25519 identity; id = sha256(pub)[0..8]),
                             ProfileStore, Avatars (small JPEGs stored by hash)
-    settings/app_settings.dart   theme, accent, language, saveChats (default false), PIN lock
+    settings/app_settings.dart   theme, accent, language, saveChats (default true), PIN lock
     storage/vault.dart      master key wrapped by Android Keystore; encrypted JSON files
     storage/chat_store.dart saved chats index + messages + joined groups + blocked ids + per-chat prefs (pin / mute)
     platform/               system_bridge.dart (channel wasl/system), secure_clipboard.dart
@@ -191,8 +191,10 @@ android/app/src/main/kotlin/com/adam/ganbak/
   no sender/recipient in clear; group invites `U {t: gi}` sealed per recipient. Keep tests in `privacy_test.dart` green.
 - **Ganbak network**: presence `w {s, p, x}` only while hosting; offered to direct neighbours only; `LanLink` re-reads
   its addresses every 3 s and reopens the beacon socket when they change (needed after hosting / joining).
-- **Saving**: default off. A conversation is written to disk only if `saveOverride ?? AppSettings.saveChats`; media of
-  saved chats moves to `vault/media/<id>/`. Unsaved chats live in memory until the hub stops.
+- **Saving**: default **on** (owner's decision 2026-12: with it off the phone forgets everyone when the hub stops and
+  offline messages from "known people" are refused); the user can turn it off. A conversation is written to disk only
+  if `saveOverride ?? AppSettings.saveChats`; media of saved chats moves to `vault/media/<id>/`. Unsaved chats live in
+  memory until the hub stops.
 
 ## Don't touch / never commit
 

@@ -17,7 +17,7 @@ we can and, if you like, credit you in the release notes.
 | Impersonating someone's id | A node id is the hash of its identity key, and the handshake proves possession of the private key |
 | An identity key stolen later | Ephemeral keys per connection: past messages can't be decrypted (forward secrecy) |
 | Replaying an old message | Strictly increasing counters in every message, and in group admin commands |
-| A lost phone (locked) | Saved chats are AES-256-GCM encrypted with a key wrapped by Android Keystore; saving is opt-in and off by default |
+| A lost phone (locked) | Saved chats are AES-256-GCM encrypted with a key wrapped by Android Keystore; saving is on by default (so chats and waiting messages from people you know survive a restart) and can be turned off in Settings, which keeps chats in memory only |
 | Forging an admin command in a group | Admin commands are sealed per member with a key shared between sender and recipient identities |
 | Backups | Disabled (`allowBackup=false` and data-extraction rules) |
 

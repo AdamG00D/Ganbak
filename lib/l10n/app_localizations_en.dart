@@ -220,11 +220,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'A notification shows the sender and the message. With the app lock on it only says \"New message\", and the phone\'s lock screen never shows the text. You can mute any chat.';
 
   @override
-  String get howSaveTitle => 'Saving is optional';
+  String get howSaveTitle => 'Saving, safely';
 
   @override
   String get howSaveBody =>
-      'By default chats aren\'t saved and are erased when the app closes. If you turn saving on they\'re stored encrypted, only on your phone.';
+      'Chats are saved encrypted, only on your phone, so they\'re still there next time and messages waiting for you can reach you. Don\'t want that? Turn saving off in Settings and chats are erased when the app closes.';
 
   @override
   String get howSafetyTitle => 'Safety code';
