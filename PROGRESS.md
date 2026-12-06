@@ -432,3 +432,9 @@ a phone's large-font setting): any text that spills out of its box fails the run
   discovery restart and stale endpoints are forgotten (`bt radio-on restart`). On the phones (with fix E): a phone
   back after 60 s off relinked in 3 s; the tablet back after 20 s off relinked to both in 11 s (was 60 s); the other
   two kept their own link the whole time and never dialled the missing phone.
+- 2026-12-06 — Phone check of E + F: a phone force-stopped in the middle of a 3 MB transfer between the other two —
+  neither dialled it (only `bt refresh`), their link never dropped and the file completed; after the 2-min fallback
+  the one dial to it failed in 50 ms (8011) instead of hanging. The stopped phone, relaunched, relinked in 2–6 s.
+- 2026-12-06 — Small fix: the "one step before we start" screen (Bluetooth off / permission missing) now re-checks
+  every 2 s while it waits. Turning Bluetooth on from the notification shade doesn't pause the app on recent Android,
+  so the screen used to stay stuck until "Turn on" was tapped. Checked on the phone: moves on by itself.

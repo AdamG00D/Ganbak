@@ -47,6 +47,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   StreamSubscription<(GroupAd, bool)>? _joinSub;
   StreamSubscription<String>? _noticeSub;
 
+  /// والشاشة مستنية (بلوتوث مقفول / إذن ناقص): بنبص كل شوية. لو المستخدم فتح البلوتوث من الإشعارات فوق،
+  /// التطبيق مبيتوقفش ومبيرجعش (resumed)، فمن غيرها الشاشة كانت بتفضل واقفة.
+  Timer? _recheck;
+
   /// البلوتوث شغال (لوحده أو مع الواي فاي): محتاجين أذوناته الأول.
   bool get _isBluetooth => widget.kind != TransportKind.wifi;
   bool get _ready => !_isBluetooth || (_requirements != null && _requirements!.every((r) => r.ok));
@@ -74,6 +78,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _recheck?.cancel();
     _joinSub?.cancel();
     _noticeSub?.cancel();
     if (_hub.onOpenConversation == _openConversation) _hub.onOpenConversation = null;
@@ -110,7 +115,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
       if (!mounted) return;
       setState(() => _requirements = reqs);
-      if (_ready) await _start();
+      if (_ready) {
+        _recheck?.cancel();
+        _recheck = null;
+        await _start();
+      } else {
+        _recheck ??= Timer.periodic(const Duration(seconds: 2), (_) {
+          if (mounted && !_ready) _check();
+        });
+      }
     } finally {
       _checking = false;
     }
