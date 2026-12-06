@@ -15,6 +15,7 @@ class SharePage {
       'meta': 'الإصدار {v} • {s} ميجا • أندرويد 7 أو أحدث',
       'how': 'تثبّته إزاي',
       's1': 'دوس «حمّل التطبيق» واستنى لحد ما التحميل يخلص.',
+      's1w': 'المتصفح ممكن يحذّرك مرتين: «تعذّر تنزيل الملف بشكل آمن» دوس «مواصلة»، وبعدها «قد يكون هذا الملف ضارًا» دوس «التنزيل على أي حال». ده طبيعي: الصفحة جاية من موبايل صاحبك مش من موقع، وكروم بيقول كده على أي تطبيق. عاوز تتأكد؟ قارن البصمة اللي تحت.',
       's2': 'افتح الملف من الإشعار أو من «التنزيلات».',
       's3': 'لو الموبايل قال إن التثبيت من المصدر ده مش مسموح: دوس «الإعدادات» وفعّل «السماح من المصدر ده»، وارجع دوس «تثبيت».',
       's4': 'افتح جنبك واختار «الواي فاي» أو «الاتنين مع بعض» عشان تلاقي اللي بعتهولك.',
@@ -31,6 +32,7 @@ class SharePage {
       'meta': 'Version {v} • {s} MB • Android 7 or newer',
       'how': 'How to install it',
       's1': 'Tap “Download the app” and wait until it finishes.',
+      's1w': 'Chrome may warn you twice: “can’t be downloaded securely” → tap “Keep”, then “this file might be harmful” → tap “Download anyway”. That’s normal: the page comes from your friend’s phone, not a website, and Chrome says this about any app file. Want to be sure? Compare the fingerprint below.',
       's2': 'Open the file from the notification or from “Downloads”.',
       's3': 'If the phone says installs from this source aren’t allowed: tap “Settings”, turn on “Allow from this source”, go back and tap “Install”.',
       's4': 'Open Ganbak and pick “Wi-Fi” or “Both” to find whoever shared it with you.',
@@ -85,7 +87,7 @@ class SharePage {
   ${_e(t['download']!)}
 </a>
 <p class="meta">${_e(meta)}</p>''';
-    final steps = [for (final k in ['s1', 's2', 's3', 's4']) '<li>${_e(t[k]!)}</li>'].join('\n');
+    final steps = [for (final k in ['s1', 's1w', 's2', 's3', 's4']) '<li>${_e(t[k]!)}</li>'].join('\n');
     return '''<!doctype html>
 <html lang="$lang" dir="${ar ? 'rtl' : 'ltr'}">
 <head>

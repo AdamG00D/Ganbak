@@ -346,3 +346,6 @@ a phone's large-font setting): any text that spills out of its box fails the run
   (fixed in the ARB and `tool/l10n_games.py`); notifications (ongoing / generic / summary) used a hard-coded "Wasl"
   title — now the localized app name; files saved to Downloads go to `Download/Ganbak` (was `Download/Wasl`; old files
   stay where they are). Test in `ui_test.dart`: no ARB value contains "Wasl" or «جنبك جنبك».
+- 2026-12-06 — Fix 6/10: the Share Ganbak page has a new install step for Chrome's two warnings («تعذّر تنزيل الملف
+  بشكل آمن» → «مواصلة», «قد يكون هذا الملف ضارًا» → «التنزيل على أي حال» / "Keep", "Download anyway"), says why
+  they're normal and points to the fingerprint. Test in `share_test.dart`.

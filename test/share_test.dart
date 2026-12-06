@@ -44,9 +44,12 @@ void main() {
     expect(html, contains('حمّل التطبيق'));
     expect(html, contains('href="/wasl.apk"'));
     expect(html, contains('abab abab'));
+    // تحذيرين كروم (الصفحة http من موبايل صاحبك) مكتوبين في الخطوات
+    expect(html, contains('التنزيل على أي حال'));
     expect(headers.value('content-security-policy'), contains("default-src 'none'"));
     final (_, en, _) = await get('/?l=en', lang: 'ar');
     expect(utf8.decode(en), contains('Download the app'));
+    expect(utf8.decode(en), contains('Download anyway'));
   });
 
   test('الملف بيتبعت كامل بنوعه', () async {
