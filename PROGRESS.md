@@ -483,3 +483,5 @@ a phone's large-font setting): any text that spills out of its box fails the run
   sender twice for about a minute). New lobby / winner texts checked on the phones; a whole spy game across the bridge.
   Spy fairness, checked because the same phone was the spy twice: 600 real deals (`Random.secure`) for 3 players gave
   seats 188 / 219 / 193 and the 15 words 27–53 times each — uniform (twice in a row is a 1-in-3 chance).
+- 2026-12-07 — Version 2.1 (versionCode 9): release notes `release_notes/2.1v.txt` / `2.1v.en.md`, store changelogs
+  `9.txt` (ar / en). Built with the owner's OK after the phone tests; test app removed from the three phones.

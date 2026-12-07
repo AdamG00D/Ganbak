@@ -3,7 +3,7 @@ class AppConfig {
 
   static const String appName = 'Ganbak';
   static const String appNameAr = 'جنبك';
-  static const String appVersion = '2.0';
+  static const String appVersion = '2.1';
 
   /// صفحة الكود (مفتوح المصدر، GPL-3.0).
   static const String repoUrl = 'https://github.com/AdamG00D/Ganbak';

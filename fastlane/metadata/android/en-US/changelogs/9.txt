@@ -1,0 +1,4 @@
+• Much steadier Bluetooth: reconnects on its own after a drop; a phone leaving no longer stalls the rest.
+• Bridge: photos and files between Wi-Fi and Bluetooth arrive without the chat dropping.
+• Chats are saved by default (you can turn it off in Settings).
+• Game improvements and fixes.
