@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:cryptography/dart.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 
 import '../../core/crypto/box.dart';
@@ -52,6 +53,8 @@ class GroupSession extends ChatSession {
     required this.pacing,
     required super.allowVideo,
     required super.maxFileBytes,
+    this.slowMesh,
+    this.slowFileBytes = 8 * 1024 * 1024,
     super.mediaRoot,
     required this.sign,
     required this.myBoxKey,
@@ -144,8 +147,23 @@ class GroupSession extends ChatSession {
   @override
   bool get canSend => !_closed && online();
 
+  /// فيه بلوتوث في أي حتة في الشبكة؟ البث بيوصل لكل الوصلات، فحد الملف ساعتها حد البلوتوث [slowFileBytes].
+  final bool Function()? slowMesh;
+  final int slowFileBytes;
+
   @override
-  int limitFor(MediaKind kind) => math.min(super.limitFor(kind), maxFileBytes);
+  int get fileLimit => (slowMesh?.call() ?? false) ? math.min(maxFileBytes, slowFileBytes) : maxFileBytes;
+
+  @override
+  int limitFor(MediaKind kind) => math.min(super.limitFor(kind), fileLimit);
+
+  /// حد الاستلام ثابت (حد وصلتي)، مش حد الإرسال وقت ما فيه بلوتوث في الشبكة: الباعت ممكن يكون نسخة أقدم أو لسه
+  /// معرفش، ومنرفضش ملف هو بعته فعلاً.
+  @visibleForTesting
+  int receiveLimit(MediaKind kind) => math.min(
+        kind == MediaKind.image || kind == MediaKind.voice ? ChatSession.maxImageBytes : maxFileBytes,
+        maxFileBytes,
+      );
 
   @override
   ReplyInfo replyTo(ChatMessage m) => ReplyInfo(
@@ -609,7 +627,7 @@ class GroupSession extends ChatSession {
         final size = (p['size'] as num?)?.toInt() ?? 0;
         final cs = (p['cs'] as num?)?.toInt() ?? 0;
         final total = (p['cn'] as num?)?.toInt() ?? 0;
-        if (size <= 0 || size > limitFor(kind) || cs < 1024 || cs > 1024 * 1024) return;
+        if (size <= 0 || size > receiveLimit(kind) || cs < 1024 || cs > 1024 * 1024) return;
         if (total != (size + cs - 1) ~/ cs) return;
         final rawName = p['name'] as String?;
         final dur = (p['dur'] as num?)?.toInt();

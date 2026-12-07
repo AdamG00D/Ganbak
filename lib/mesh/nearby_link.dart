@@ -75,10 +75,14 @@ class NearbyLink extends MeshLink {
   int get directFileLimit => 50 * 1024 * 1024;
 
   @override
-  int get groupFileLimit => 8 * 1024 * 1024;
+  int get groupFileLimit => groupFileBytes;
 
   @override
-  int get floodRate => 24 * 1024;
+  int get floodRate => floodBytesPerSecond;
+
+  /// حد ملفات الجروب وسرعة بثها على البلوتوث — بيستخدمهم كمان اللي على واي فاي بس لو فيه بلوتوث في الشبكة.
+  static const groupFileBytes = 8 * 1024 * 1024;
+  static const floodBytesPerSecond = 24 * 1024;
 
   @override
   bool isOutgoing(String link) => _outgoing.contains(link);

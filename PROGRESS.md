@@ -456,3 +456,18 @@ a phone's large-font setting): any text that spills out of its box fails the run
   screens treat as normal Wi-Fi (Ganbak network card, connect by address) that opens no sockets. Checked with a fake
   phone on the real Wi-Fi: the old `ui_test` failed the same way, the new one and all screenshots pass, and no
   screenshot changed beyond the usual run-to-run differences (times, random ids). No app code changed.
+- 2026-12-07 — Phone run of the three postponed tests (profile build; Tab A7 + A35 + Galaxy A16): 3-phone join-request
+  group over Bluetooth ✓ (requests, accept, messages in ~2 s) and "Who's the spy?" played to the end ✓ (one spy,
+  six hints in turn, vote, wrong guess, same result on all three); SOS across the bridge both ways ✓ (≤ 6 s, stopping
+  clears it ≤ 6 s); voice note Bluetooth → Wi-Fi ✓. Found: a 1.6 MB photo from the Wi-Fi-only phone to the
+  Bluetooth-only one arrived but the chat dropped 4–5 times over 2 min, and a 3 MB group file from the Wi-Fi side made
+  the far phone lose it twice — the bridge's Bluetooth queue held everyone's presence back.
+- 2026-12-07 — Fix: files across a Bluetooth bridge. A Wi-Fi-only phone only saw its own first hop (Wi-Fi), so it sent
+  private files in 115 KB pieces with 36 in flight (~4 MB queued at the bridge) and group files at full speed. Presence
+  now carries `bt: 1` while a node has a Bluetooth neighbour (`MeshNode.bluetooth`, `MeshRouter.bluetoothInMesh`).
+  Private files to someone who isn't a direct Wi-Fi neighbour, while there's Bluetooth anywhere, use Bluetooth-size
+  pieces and window (`ChatSession.fileChunkFor` / `slowMaxFrame`: ~130 KB in flight); group files are paced at
+  Bluetooth speed and capped at 8 MB (`GroupSession.slowMesh`; the receiving limit doesn't change, so files from older
+  versions aren't refused). Direct Wi-Fi, direct Bluetooth and all-Wi-Fi meshes are unchanged. Tests in
+  `group_pacing_test.dart`; PROTOCOL updated. Security: a node lying `bt` only slows file sending around it — noted in
+  SECURITY (en/ar); the field reveals nothing a Bluetooth scan doesn't.

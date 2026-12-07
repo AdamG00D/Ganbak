@@ -86,13 +86,18 @@ Rules:
   flood.
 - **Presence** body: `{d: "<json>", sg: Ed25519(signing key, "wasl/presence/v2|" + d)}` where `d` is
   `{n: name, c: colour, k: X25519 key, s: Ed25519 key, a?: avatar hash, e?: cartoon avatar number, g: [group ads],
-  w?: Ganbak network, sos?: SOS, nb: [neighbour ids], t: ms}`. Dropped unless `k`+`s` hash to `src`, the signature
+  w?: Ganbak network, sos?: SOS, nb: [neighbour ids], bt?: 1, t: ms}`. Dropped unless `k`+`s` hash to `src`, the signature
   verifies, and `t` is not older than the last presence accepted from that node (`t` only grows on the sender, even if
   its clock goes back). The sender re-signs only when the content changes or every 5 minutes; receivers skip the
   signature check for a `d` they already verified. An `sos` is ignored when `t` is more than 30 minutes old (no
   replaying an SOS after it stopped). Sent every 3 s; a node silent for 11 s is gone. A direct neighbour
   stays while its link is up (and any frame on it counts as "still here"), for up to 2 min after its last signed
   presence (a big Bluetooth transfer can hold its presence back in the link's queue).
+- **Bluetooth in the mesh** (`bt: 1`, while the node has at least one Bluetooth neighbour): a phone that is on Wi-Fi
+  only can't see that a bridge forwards its traffic onto Bluetooth. While any known node says `bt`, it paces group
+  files at Bluetooth speed (24 KiB/s, ≤ 8 MB) and sends private-chat files to anyone who isn't its direct Wi-Fi
+  neighbour in Bluetooth-size chunks and window (`ChatSession.slowMaxFrame`, ~128 KiB in flight), so the bridge's
+  Bluetooth queue doesn't hold presence back. Receivers don't change their limits. Additive: older versions ignore it.
 - **Ganbak network** (`w`, only while the node hosts one): `{s: SSID (≤ 32), p: passphrase (8–63, empty if open),
   x: security 0 open • 1 WPA2 • 2 WPA3 • 3 WPA3/WPA2}`. The node runs an Android Local-Only Hotspot (no internet);
   direct neighbours (hops = 1) are offered to join it, which moves their link to Wi-Fi (see §2). Invalid values
@@ -187,7 +192,7 @@ a file is checked at the end against the SHA-256 in the signed `fe`, and a fake 
 |---|---|
 | `msg` | `id, text, ts, rp?, mn? {id: name}, fw?` |
 | `edit` / `del` | `id` (+ `text`) — own messages only |
-| `fs` / `fc` / `fe` / `fx` | file start / chunk / end (SHA-256) / cancel — broadcast in order, no acks, size-limited; while any neighbour is on Bluetooth the sender paces chunks to ~24 KiB of file per second (`MeshLink.floodRate`) so other traffic isn't stuck behind them |
+| `fs` / `fc` / `fe` / `fx` | file start / chunk / end (SHA-256) / cancel — broadcast in order, no acks, size-limited; while any neighbour is on Bluetooth, or any node in the mesh says `bt`, the sender paces chunks to ~24 KiB of file per second (`MeshLink.floodRate`) so other traffic isn't stuck behind them |
 | `typ` | typing now |
 | `rd` | `ids` — "I read these" |
 | `rx` | `id, e, o` — reaction on message `id` whose author is `o` (`e` empty = remove) |

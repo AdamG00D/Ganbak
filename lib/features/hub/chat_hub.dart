@@ -658,7 +658,9 @@ class ChatHub extends ChangeNotifier with WidgetsBindingObserver {
       maxFrame: () => r.maxFrame,
     );
     s
-      ..slowRoute = (() => r.slowRouteTo(peerId))
+      // الطريق بطيء لو أول وصلة بلوتوث، أو لو الشخص مش جاري على الواي فاي وفيه بلوتوث في أي حتة في الشبكة
+      // (موبايل كوبري في النص هيكمّل بيه على البلوتوث)
+      ..slowRoute = (() => r.slowRouteTo(peerId) || (!chat.directWifi && r.bluetoothInMesh))
       ..directWifi = (() => chat.directWifi)
       ..verifyPeer = (key) async {
         final bytes = base64.decode(key);
@@ -879,9 +881,13 @@ class ChatHub extends ChangeNotifier with WidgetsBindingObserver {
       transmit: (body) => r.sendGroup(info.id, body),
       online: () => r.neighborCount > 0,
       chunkSize: ChatSession.chunkSizeFor(r.maxFrame).clamp(4096, 48 * 1024),
-      pacing: (bytes) => r.hasSlowLink ? MeshLink.paceFor(bytes, l.floodRate) : Duration.zero,
+      // البث بيعدّي على كل الوصلات: لو فيه بلوتوث في أي حتة (حتى عند موبايل كوبري) نبعت على قد سرعته
+      pacing: (bytes) =>
+          r.bluetoothInMesh ? MeshLink.paceFor(bytes, NearbyLink.floodBytesPerSecond) : Duration.zero,
       allowVideo: l.supportsVideo,
       maxFileBytes: l.groupFileLimit,
+      slowMesh: () => r.bluetoothInMesh,
+      slowFileBytes: NearbyLink.groupFileBytes,
       sign: _me.sign,
       myBoxKey: base64.encode(_me.publicKey),
       mySignKey: base64.encode(_me.signKey),

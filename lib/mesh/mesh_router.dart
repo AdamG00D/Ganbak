@@ -180,6 +180,10 @@ class MeshNode {
   /// بيفهم الأكواد السرية بدل المعرّفات (1.6+).
   bool privateRoutes = false;
 
+  /// عنده وصلة بلوتوث دلوقتي (`bt` في "أنا موجود")؟ لو أنا على واي فاي بس والطريق بيعدّي عليه، اللي ببعته
+  /// بيكمّل على البلوتوث — فلازم أبعت على قد سرعته.
+  bool bluetooth = false;
+
   /// باعت استغاثة (null = لأ).
   SosSignal? sos;
   DateTime lastSeen = DateTime.now();
@@ -322,6 +326,10 @@ class MeshRouter extends ChangeNotifier {
   /// فيه جار مباشر على وصلة بطيئة (بلوتوث)؟ البث بيعدّي على كل الوصلات، فالأبطأ هي اللي بتحدد.
   bool get hasSlowLink => _nodeToLink.values.any(link.isSlow);
 
+  /// فيه بلوتوث في أي حتة في الشبكة (عندي، أو جهاز قال `bt`)؟ لو أنا على واي فاي بس وفيه موبايل كوبري، اللي
+  /// ببعته بيتكوّم في طابور البلوتوث عنده و"أنا موجود" بتستنى وراه (اتشاف على الموبايلات: الشات بيقطع).
+  bool get bluetoothInMesh => hasSlowLink || nodes.values.any((n) => n.bluetooth);
+
   /// الوصلة المباشرة للجهاز ده (null = مش جار مباشر).
   String? linkOf(String id) => _nodeToLink[id];
 
@@ -455,7 +463,7 @@ class MeshRouter extends ChangeNotifier {
 
   void _sendPresence() {
     if (!_running || _nodeToLink.isEmpty || _signing != null) return;
-    final payload = {...describe(), 'nb': _nodeToLink.keys.toList()..sort()};
+    final payload = {...describe(), 'nb': _nodeToLink.keys.toList()..sort(), if (hasSlowLink) 'bt': 1};
     final content = jsonEncode(payload);
     final now = DateTime.now();
     if (content == _signedFor && now.difference(_signedAt) < resignEvery && _signedBody != null) {
@@ -764,6 +772,7 @@ class MeshRouter extends ChangeNotifier {
         node.hiddenGroups.length != hidden.length ||
         [for (var i = 0; i < hidden.length; i++) if (node.hiddenGroups[i] != hidden[i]) i].isNotEmpty;
     final privateRoutes = m['pr'] == 1;
+    node.bluetooth = m['bt'] == 1;
     if (node.privateRoutes != privateRoutes) {
       node.privateRoutes = privateRoutes;
       onRoutesChanged?.call();

@@ -857,9 +857,11 @@ class ChatSession extends ChangeNotifier {
     messages.add(msg);
     notifyListeners();
 
-    final chunk = chunkSizeFor(channel.transport.maxFrame);
-    // حوالي 4 ميجا في الطريق بالكتير — وعلى البلوتوث أقل بكتير، عشان "أنا موجود" متستناش ورا الملف في الطابور
+    // حوالي 4 ميجا في الطريق بالكتير — وعلى البلوتوث أقل بكتير، عشان "أنا موجود" متستناش ورا الملف في الطابور.
+    // الأجزاء كمان على قد البلوتوث: لو أنا على واي فاي والطريق بيكمّل بلوتوث عند موبايل في النص، أجزاء الواي فاي
+    // الكبيرة بتقعد في طابوره ثواني (اتشاف على الموبايلات: الشات كان بيقطع كذا مرة في صورة واحدة).
     final slow = slowRoute?.call() ?? false;
+    final chunk = fileChunkFor(channel.transport.maxFrame, slow: slow);
     final window = windowFor(chunk, slow: slow);
     Diag.log('file', 'send ${Diag.tail(msg.id)} size=${media.size} chunk=$chunk window=$window slow=$slow');
     final o = _OutgoingFile(msg, file, _safeExt(cleanName ?? file.path, kind), chunk, window);
@@ -1075,6 +1077,14 @@ class ChatSession extends ChangeNotifier {
       ((slow ? slowWindowBytes : fastWindowBytes) ~/ chunk).clamp(8, 64);
   static const fastWindowBytes = 4 * 1024 * 1024;
   static const slowWindowBytes = 128 * 1024;
+
+  /// حجم الإطار اللي بنقسّم عليه الملف لما الطريق فيه بلوتوث: إطار البلوتوث (30000) ناقص رأس الموجّه (128) ورقم
+  /// الجلسة (16) — نفس اللي البلوتوث المباشر بيستخدمه.
+  static const slowMaxFrame = 30000 - 128 - 16;
+
+  /// حجم جزء الملف في المحادثة الخاصة: على قد الإطار، وعلى قد البلوتوث لو الطريق فيه بلوتوث.
+  static int fileChunkFor(int maxFrame, {required bool slow}) =>
+      chunkSizeFor(slow ? math.min(maxFrame, slowMaxFrame) : maxFrame);
 
   static int chunkSizeFor(int maxFrame) => math.max(4096, (((maxFrame - 64) * 3 ~/ 4) - 256) * 3 ~/ 4);
 

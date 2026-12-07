@@ -59,7 +59,11 @@ These are known and documented so nobody relies on something that isn't there:
    someone else's id can make your phone skip dialling their real Bluetooth address for a while (they still connect
    by dialling you), and a device that never answers a connection request holds your phone's single Bluetooth dial
    for up to 75 s each time (failed dials back off and stop after 3). A device that keeps connecting and dropping
-   makes your phone restart its Bluetooth search, at most every 15 s.
+   makes your phone restart its Bluetooth search, at most every 15 s. A device that falsely says in its presence that
+   it has a Bluetooth link (`bt`) makes the phones around it send group files at Bluetooth speed (and at most 8 MB)
+   and private-chat files to far-away people in Bluetooth-size pieces — slower, never unsafe. The field only tells
+   the mesh that a phone currently has a Bluetooth neighbour, which anyone nearby can already see from its Bluetooth
+   advertising.
 10. **No external audit yet.** The code is open so anyone can review it.
 
 ## Games
