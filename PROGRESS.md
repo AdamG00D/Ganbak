@@ -475,3 +475,11 @@ a phone's large-font setting): any text that spills out of its box fails the run
   English) — now `listSeparator`, also in the spy cheat line and the mafia team; several winners use the new plural
   `gameWinners` ("… كسبوا!"). The host's own group lobby said "Waiting for <host> to start" — now "Enough players —
   tap Start" (`gameReadyHost`) on the game screen and the chat card. Tests in `games_ui_test.dart`. No network change.
+- 2026-12-07 — Phone retest of the bridge fix (same setup: tablet "Both", A35 Wi-Fi only, A16 Bluetooth only).
+  Direct Wi-Fi 6 MB A35 → tablet: old build 10.1 s / 8.8 s, new build 8.9 s / 8.0 s, same 115 KB pieces and window
+  36 although Bluetooth is in the mesh — no slowdown. The 1.6 MB photo A35 → A16 across the bridge: 117 s, now in
+  16.5 KB pieces, window 8, and no drop at all (before: 128 s with 4–5 drops). 3 MB group file from the A35: ~2 min 15 s,
+  no node lost on any phone, and a text sent right after it reached the A16 in ~3 s (before: the far phone lost the
+  sender twice for about a minute). New lobby / winner texts checked on the phones; a whole spy game across the bridge.
+  Spy fairness, checked because the same phone was the spy twice: 600 real deals (`Random.secure`) for 3 players gave
+  seats 188 / 219 / 193 and the 15 words 27–53 times each — uniform (twice in a row is a 1-in-3 chance).
