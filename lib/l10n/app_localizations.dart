@@ -5425,6 +5425,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مستنيين الطرف التاني يوافق'**
   String get gameWaitingOther;
+
+  /// No description provided for @gameReadyHost.
+  ///
+  /// In ar, this message translates to:
+  /// **'العدد كفاية — دوس ابدأ'**
+  String get gameReadyHost;
+
+  /// No description provided for @gameWinners.
+  ///
+  /// In ar, this message translates to:
+  /// **'{names} كسبوا!'**
+  String gameWinners(String names);
 }
 
 class _AppLocalizationsDelegate

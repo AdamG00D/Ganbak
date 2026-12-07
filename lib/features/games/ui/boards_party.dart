@@ -328,7 +328,7 @@ class SpyBoard extends StatelessWidget {
                   Text(
                     _strings(v['cheat']).isEmpty
                         ? l.spyFailed
-                        : l.spyCheat(_strings(v['cheat']).map(room.nameOf).join('، ')),
+                        : l.spyCheat(_strings(v['cheat']).map(room.nameOf).join(l.listSeparator)),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: p.danger, fontWeight: FontWeight.w700),
                   ),
@@ -700,7 +700,7 @@ class MafiaBoard extends StatelessWidget {
             Text('${roleEmoji(role)} ${roleName(role, l)}',
                 style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w700, height: 1.4)),
             if (team.isNotEmpty)
-              Text(l.mafiaTeam(team.map(room.nameOf).join('، ')), style: const TextStyle(color: Colors.white70)),
+              Text(l.mafiaTeam(team.map(room.nameOf).join(l.listSeparator)), style: const TextStyle(color: Colors.white70)),
           ],
         ),
       ));

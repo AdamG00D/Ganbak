@@ -3091,4 +3091,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gameWaitingOther => 'مستنيين الطرف التاني يوافق';
+
+  @override
+  String get gameReadyHost => 'العدد كفاية — دوس ابدأ';
+
+  @override
+  String gameWinners(String names) {
+    return '$names كسبوا!';
+  }
 }

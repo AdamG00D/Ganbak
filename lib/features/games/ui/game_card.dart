@@ -50,7 +50,7 @@ class GameCard extends StatelessWidget {
       } else {
         final missing = kind.minPlayers - room.players.length;
         status = '${l.gameSeats('${room.players.length}', '${kind.maxPlayers}')} — '
-            '${missing > 0 ? l.gameNeedMore('$missing') : l.gameWaitingHost(nameOf(room.host))}';
+            '${missing > 0 ? l.gameNeedMore('$missing') : room.isHost ? l.gameReadyHost : l.gameWaitingHost(nameOf(room.host))}';
       }
       if (!room.isHost && !room.joined) {
         action = _Button(

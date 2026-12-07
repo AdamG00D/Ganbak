@@ -471,3 +471,7 @@ a phone's large-font setting): any text that spills out of its box fails the run
   versions aren't refused). Direct Wi-Fi, direct Bluetooth and all-Wi-Fi meshes are unchanged. Tests in
   `group_pacing_test.dart`; PROTOCOL updated. Security: a node lying `bt` only slows file sending around it — noted in
   SECURITY (en/ar); the field reveals nothing a Bluetooth scan doesn't.
+- 2026-12-07 — Game texts seen on the phones: winners were joined with a hard-coded Arabic comma ("Tab، A16 won!" in
+  English) — now `listSeparator`, also in the spy cheat line and the mafia team; several winners use the new plural
+  `gameWinners` ("… كسبوا!"). The host's own group lobby said "Waiting for <host> to start" — now "Enough players —
+  tap Start" (`gameReadyHost`) on the game screen and the chat card. Tests in `games_ui_test.dart`. No network change.

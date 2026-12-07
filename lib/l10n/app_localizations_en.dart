@@ -3127,4 +3127,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameWaitingOther => 'Waiting for the other side to accept';
+
+  @override
+  String get gameReadyHost => 'Enough players — tap Start';
+
+  @override
+  String gameWinners(String names) {
+    return '$names won!';
+  }
 }

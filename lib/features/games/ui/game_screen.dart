@@ -246,7 +246,11 @@ class GameLobby extends StatelessWidget {
                     ),
                     if (!direct)
                       Text(
-                        missing > 0 ? l.gameNeedMore('$missing') : l.gameWaitingHost(room.nameOf(room.host)),
+                        missing > 0
+                            ? l.gameNeedMore('$missing')
+                            : room.isHost
+                            ? l.gameReadyHost
+                            : l.gameWaitingHost(room.nameOf(room.host)),
                         style: TextStyle(color: Palette.onColor(color).withValues(alpha: 0.85), fontSize: 13.5),
                       ),
                   ],
@@ -409,7 +413,9 @@ class ResultBar extends StatelessWidget {
         ? l.gameYouWon
         : room.joined && w.length == 1
         ? (room.players.length <= 2 ? l.gameYouLost : l.gameWinner(room.nameOf(w.single)))
-        : l.gameWinner(w.map(room.nameOf).join('، '));
+        : w.length == 1
+        ? l.gameWinner(room.nameOf(w.single))
+        : l.gameWinners(w.map(room.nameOf).join(l.listSeparator));
     final again = ViewRead.strs(room.view['again']);
     final iAsked = again.contains(me);
     final canAgain = room.joined && (room.autoStart || room.isHost);

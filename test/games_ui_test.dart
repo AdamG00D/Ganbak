@@ -28,9 +28,9 @@ class _Link implements RoomLink {
   void changed(GameRoom room) {}
 }
 
-Widget _app(Widget home) => MaterialApp(
+Widget _app(Widget home, {Locale locale = const Locale('ar')}) => MaterialApp(
       theme: AppTheme.build(AccentTheme.all.first, Brightness.light),
-      locale: const Locale('ar'),
+      locale: locale,
       supportedLocales: L10n.supported,
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -155,6 +155,47 @@ void main() {
       final room = GameRoom(id: '00112233aabe', kind: GameKind.xo, host: me, link: _Link(), autoStart: true)
         ..openLobby('أنا');
       await tester.pumpWidget(_app(GameScreen(room: room, title: title)));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text(text), findsOneWidget);
+      room.close(RoomEnd.ended);
+      await tester.pump();
+    }
+  });
+
+  // اتشاف على الموبايلات: صاحب الغرفة كان بيشوف "مستنيين <اسمه هو> يبدأ" — هو اللي المفروض يدوس ابدأ
+  testWidgets('لوبي الجروب: صاحب الغرفة يشوف "دوس ابدأ"، والباقي مستنيينه', (tester) async {
+    phone(tester);
+    for (final (host, text) in [(me, 'العدد كفاية — دوس ابدأ'), (others.first, 'مستنيين كريم يبدأ')]) {
+      final room = GameRoom(id: '00112233aab0', kind: GameKind.spy, host: host, link: _Link())
+        ..players = [me, others[0], others[1]];
+      room.names
+        ..[me] = 'أنا'
+        ..[others[0]] = 'كريم'
+        ..[others[1]] = 'سما';
+      await tester.pumpWidget(_app(GameScreen(room: room)));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text(text), findsOneWidget);
+      room.close(RoomEnd.ended);
+      await tester.pump();
+    }
+  });
+
+  // اتشاف على الموبايلات: "Tab، A16 won!" — فاصلة عربي في الإنجليزي
+  testWidgets('الكسبانين: الفاصلة على قد اللغة', (tester) async {
+    phone(tester);
+    for (final (locale, text) in [(const Locale('en'), 'Karim, Sama won!'), (const Locale('ar'), 'كريم ، سما كسبوا!')]) {
+      final room = GameRoom(id: '00112233aab1', kind: GameKind.spy, host: others[0], link: _Link())
+        ..players = [me, others[0], others[1]]
+        ..phase = RoomPhase.playing
+        ..view = {
+          'over': true,
+          'win': [others[0], others[1]],
+        };
+      room.names
+        ..[me] = 'Me'
+        ..[others[0]] = locale.languageCode == 'en' ? 'Karim' : 'كريم'
+        ..[others[1]] = locale.languageCode == 'en' ? 'Sama' : 'سما';
+      await tester.pumpWidget(_app(GameScreen(room: room), locale: locale));
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.text(text), findsOneWidget);
       room.close(RoomEnd.ended);
